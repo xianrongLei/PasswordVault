@@ -64,6 +64,9 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private RecordMetadata? _selectedRecord;
 
+    /// <summary>多选集合（由视图从 SelectedItems 同步；Ctrl/Shift 多选时大于 1 项）。</summary>
+    public IReadOnlyList<RecordMetadata> SelectedRecords { get; set; } = [];
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RevealedPassword))]
     private bool _isPasswordRevealed;
@@ -302,18 +305,26 @@ public partial class MainViewModel : ObservableObject
         await RefreshAsync();
     }
 
-    public async Task<bool> DeleteSelectedAsync()
+    /// <summary>删除选中项（支持多选批量，单事务）；返回实际删除条数。</summary>
+    public async Task<int> DeleteSelectedAsync()
     {
-        if (SelectedRecord is null)
+        var ids = SelectedRecords.Count > 0
+            ? SelectedRecords.Select(r => r.Id).Distinct().ToList()
+            : SelectedRecord is null ? [] : [SelectedRecord.Id];
+        if (ids.Count == 0)
         {
-            return false;
+            return 0;
         }
 
-        var ok = await _passwords.DeleteAsync(SelectedRecord.Id);
+        var deleted = ids.Count == 1
+            ? await _passwords.DeleteAsync(ids[0]) ? 1 : 0
+            : await _passwords.DeleteManyAsync(ids);
+
+        SelectedRecords = [];
         SelectedRecord = null;
         Detail = null;
         await RefreshAsync();
-        return ok;
+        return deleted;
     }
 
     public async Task ToggleFavoriteAsync()

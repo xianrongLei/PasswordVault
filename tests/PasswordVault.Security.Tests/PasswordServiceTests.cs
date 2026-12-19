@@ -78,6 +78,22 @@ public sealed class PasswordServiceTests : ServiceTestBase
     }
 
     [Fact]
+    public async Task 批量删除返回条数且条目全部消失()
+    {
+        var a = await Service.CreateAsync(NewRecord("批删A", "密码A-12345678"));
+        var b = await Service.CreateAsync(NewRecord("批删B", "密码B-12345678"));
+        var keep = await Service.CreateAsync(NewRecord("保留C", "密码C-12345678"));
+
+        var deleted = await Service.DeleteManyAsync([a.Id, b.Id, "不存在的id"]);
+
+        Assert.Equal(2, deleted);
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => Service.GetAsync(a.Id));
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => Service.GetAsync(b.Id));
+        Assert.Equal("保留C", (await Service.GetAsync(keep.Id)).Title);
+        Assert.Equal(1, await Service.CountAsync());
+    }
+
+    [Fact]
     public async Task 收藏切换影响收藏列表()
     {
         var created = await Service.CreateAsync(NewRecord("收藏测试", "密码-12345678"));

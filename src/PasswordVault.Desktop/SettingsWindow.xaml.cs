@@ -114,12 +114,8 @@ public partial class SettingsWindow : Window
             return;
         }
 
+        // 明文展示与复制由 TokenCreateWindow 结果视图负责（可复制的 TextBox）
         ReloadTokens();
-        MessageBox.Show(
-            this,
-            "Token 明文（只显示这一次，请立即复制）：\n\n" + dialog.PlainToken,
-            "创建 Token 成功",
-            MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void RevokeToken_Click(object sender, RoutedEventArgs e)

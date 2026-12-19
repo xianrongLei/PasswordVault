@@ -85,11 +85,47 @@ public partial class TokenCreateWindow : Window
         {
             var (_, plain) = tokens.CreateAsync(name, scopes, expiresAt).GetAwaiter().GetResult();
             PlainToken = plain;
-            DialogResult = true;
+
+            // 切到结果视图：明文放可复制的只读 TextBox（MessageBox 文字不可选，用户无法复制）
+            FormPanel.Visibility = Visibility.Collapsed;
+            ResultPanel.Visibility = Visibility.Visible;
+            TokenBox.Text = plain;
+            TokenBox.Focus();
+            TokenBox.SelectAll();
+            CreateButton.Visibility = Visibility.Collapsed;
+            CancelButton.Visibility = Visibility.Collapsed;
+            CopyButton.Visibility = Visibility.Visible;
+            DoneButton.Visibility = Visibility.Visible;
+            TryAutoCopy(plain);
         }
         catch (Exception ex)
         {
             CreateError.Text = "创建失败: " + ex.Message;
         }
+    }
+
+    private void TryAutoCopy(string plain)
+    {
+        try
+        {
+            Clipboard.SetText(plain);
+        }
+        catch (Exception)
+        {
+            // 剪贴板偶发被占用：有「复制」按钮兜底，不影响创建结果
+        }
+    }
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        if (PlainToken is not null)
+        {
+            TryAutoCopy(PlainToken);
+        }
+    }
+
+    private void Done_Click(object sender, RoutedEventArgs e)
+    {
+        DialogResult = true;
     }
 }

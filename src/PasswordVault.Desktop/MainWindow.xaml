@@ -106,6 +106,8 @@
                     <ListView x:Name="RecordList"
                               ItemsSource="{Binding Records}"
                               SelectedItem="{Binding SelectedRecord}"
+                              SelectionMode="Extended"
+                              local:ListViewColumnAutoWidth.Weights="45,30,25"
                               ItemContainerStyle="{StaticResource FlatRow}"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               SelectionChanged="Record_Changed"
@@ -117,7 +119,7 @@
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding Title}" MaxWidth="92"/>
+                                                       ToolTip="{Binding Title}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
@@ -125,7 +127,7 @@
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding UserName}" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding UserName}" MaxWidth="72"/>
+                                                       ToolTip="{Binding UserName}"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>

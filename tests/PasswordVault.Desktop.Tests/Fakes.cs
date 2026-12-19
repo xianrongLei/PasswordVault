@@ -107,6 +107,9 @@ internal sealed class FakePasswords : IPasswordService
     public Task<bool> DeleteAsync(string id, CancellationToken ct = default) =>
         Task.FromResult(Store.RemoveAll(r => r.Id == id) > 0);
 
+    public Task<int> DeleteManyAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default) =>
+        Task.FromResult(Store.RemoveAll(r => ids.Contains(r.Id)));
+
     public Task<bool> ToggleFavoriteAsync(string id, CancellationToken ct = default)
     {
         var record = Store.First(r => r.Id == id);

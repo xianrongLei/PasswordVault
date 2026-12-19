@@ -80,6 +80,30 @@ public sealed class PasswordRepository(SqliteConnectionFactory factory)
         return deleted == 1;
     }
 
+    /// <summary>批量删除：单事务，要么全删要么不删。</summary>
+    public async Task<int> DeleteManyAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default)
+    {
+        if (ids.Count == 0)
+        {
+            return 0;
+        }
+
+        await using var connection = await factory.OpenAsync(ct).ConfigureAwait(false);
+        await using var transaction = await connection.BeginTransactionAsync(ct).ConfigureAwait(false);
+        var total = 0;
+        foreach (var id in ids)
+        {
+            total += await connection.ExecuteAsync(new CommandDefinition(
+                "DELETE FROM passwords WHERE id = @id;",
+                new { id },
+                transaction: transaction,
+                cancellationToken: ct)).ConfigureAwait(false);
+        }
+
+        await transaction.CommitAsync(ct).ConfigureAwait(false);
+        return total;
+    }
+
     public async Task<int> DeleteAllAsync(CancellationToken ct = default)
     {
         await using var connection = await factory.OpenAsync(ct).ConfigureAwait(false);

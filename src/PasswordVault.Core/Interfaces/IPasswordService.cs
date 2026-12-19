@@ -27,6 +27,9 @@ public interface IPasswordService
 
     Task<bool> DeleteAsync(string id, CancellationToken ct = default);
 
+    /// <summary>批量删除（单事务原子执行）；返回实际删除条数。</summary>
+    Task<int> DeleteManyAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default);
+
     Task<bool> ToggleFavoriteAsync(string id, CancellationToken ct = default);
 
     Task<IReadOnlyList<string>> ListCategoriesAsync(CancellationToken ct = default);

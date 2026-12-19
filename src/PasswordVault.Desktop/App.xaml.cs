@@ -52,12 +52,22 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // 0. CLI 模式：--create-token <名称> 创建 Agent Token 并向控制台打印明文后退出
-        //    （规格书 8.7：Token 明文仅创建时展示一次；供无法操作 GUI 的场景/Agent 使用）
+        // 0. CLI 模式：--create-token <名称> [--scopes a,b,c] 创建 Agent Token 并向控制台打印明文后退出
+        //    （规格书 8.7：Token 明文仅创建时展示一次；供无法操作 GUI 的场景/Agent 使用。
+        //     不带 --scopes 时为 Agent 默认只读权限，不会意外授予写权限）
         if (e.Args.Length >= 2 &&
             string.Equals(e.Args[0], "--create-token", StringComparison.OrdinalIgnoreCase))
         {
-            CreateTokenCliAndExit(e.Args[1].Trim());
+            string? scopesArg = null;
+            for (int i = 2; i < e.Args.Length - 1; i++)
+            {
+                if (string.Equals(e.Args[i], "--scopes", StringComparison.OrdinalIgnoreCase))
+                {
+                    scopesArg = e.Args[i + 1];
+                }
+            }
+
+            CreateTokenCliAndExit(e.Args[1].Trim(), scopesArg);
             return;
         }
 
@@ -272,14 +282,41 @@ public partial class App : Application
         }
     }
 
-    /// <summary>CLI：创建 Token（Agent 默认权限），明文写控制台；日志只记 Id 不记明文。</summary>
-    private void CreateTokenCliAndExit(string name)
+    /// <summary>CLI：创建 Token（默认 Agent 权限，--scopes 可显式指定），明文写控制台；日志只记 Id 不记明文。</summary>
+    private void CreateTokenCliAndExit(string name, string? scopesArg)
     {
         if (name.Length is < 1 or > 64)
         {
-            WriteToParentConsole("用法: PasswordVault.exe --create-token <名称(1-64字符)>");
+            WriteToParentConsole("用法: PasswordVault.exe --create-token <名称(1-64字符)> [--scopes vault:read,...]");
             Shutdown(1);
             return;
+        }
+
+        IReadOnlyList<string> scopes = ApiScopes.AgentDefaults;
+        if (scopesArg is not null)
+        {
+            var requested = scopesArg
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            string[] known =
+            [
+                ApiScopes.Status, ApiScopes.Search, ApiScopes.Read, ApiScopes.Reveal,
+                ApiScopes.Write, ApiScopes.Delete, ApiScopes.Admin,
+            ];
+            var unknown = requested
+                .Where(s => !known.Contains(s, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+            if (requested.Count == 0 || unknown.Count > 0)
+            {
+                WriteToParentConsole(unknown.Count > 0
+                    ? $"未知权限: {string.Join(", ", unknown)}（可用: {string.Join(", ", known)}）"
+                    : "--scopes 不能为空");
+                Shutdown(1);
+                return;
+            }
+
+            scopes = requested;
         }
 
         _paths = AppPaths.CreateDefault();
@@ -290,8 +327,9 @@ public partial class App : Application
 
         var tokens = new ApiTokenService(_dbFactory);
         var (info, plainToken) = tokens.CreateAsync(
-            name, ApiScopes.AgentDefaults, null).GetAwaiter().GetResult();
-        Log.Information("CLI 创建 Token {TokenId}（名称 {Name}）", info.Id, name);
+            name, scopes, null).GetAwaiter().GetResult();
+        Log.Information("CLI 创建 Token {TokenId}（名称 {Name}，{ScopeCount} 项权限）",
+            info.Id, name, scopes.Count);
 
         WriteToParentConsole(plainToken);
         LogSetup.Close();

@@ -41,6 +41,10 @@
                 <TextBox Text="{Binding Category}" Margin="0,2"/>
                 <TextBlock Text="标签（用 ; 分隔）" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding TagsText}" Margin="0,2"/>
+                <TextBlock Text="备注" Margin="0,6,0,2"/>
+                <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"
+                         MinHeight="64" MaxHeight="160" AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
                 <CheckBox Content="收藏" IsChecked="{Binding Favorite}" Margin="0,8,0,2"/>
                 <TextBlock Text="自定义字段" Margin="0,8,0,2" FontWeight="SemiBold"/>
                 <ItemsControl ItemsSource="{Binding CustomFields}">

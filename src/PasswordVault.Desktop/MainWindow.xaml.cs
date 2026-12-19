@@ -181,7 +181,12 @@ public partial class MainWindow : Window
         _ = _vm.RefreshAsync();
     }
 
-    private void Record_Changed(object sender, RoutedEventArgs e) => _ = _vm.ReloadDetailAsync();
+    private void Record_Changed(object sender, RoutedEventArgs e)
+    {
+        // 多选（Ctrl/Shift）集合同步给 VM，供批量删除使用
+        _vm.SelectedRecords = RecordList.SelectedItems.OfType<RecordMetadata>().ToList();
+        _ = _vm.ReloadDetailAsync();
+    }
 
     private void RecordList_KeyDown(object sender, KeyEventArgs e)
     {
@@ -231,14 +236,16 @@ public partial class MainWindow : Window
 
     private async Task DeleteSelectedAsync()
     {
-        if (_vm.Detail is null)
+        var selected = RecordList.SelectedItems.OfType<RecordMetadata>().ToList();
+        if (selected.Count == 0)
         {
             return;
         }
 
-        // 规格书 7.2：删除操作必须二次确认
+        // 规格书 7.2：删除操作必须二次确认（多选时明确告知条数）
+        var what = selected.Count == 1 ? $"“{selected[0].Title}”" : $"选中的 {selected.Count} 项";
         var confirm = MessageBox.Show(
-            this, $"确定删除“{_vm.Detail.Title}”吗？此操作不可撤销。", "删除确认",
+            this, $"确定删除{what}吗？此操作不可撤销。", "删除确认",
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm == MessageBoxResult.Yes)
         {

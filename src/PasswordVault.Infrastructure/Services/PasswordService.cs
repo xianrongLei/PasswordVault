@@ -161,6 +161,24 @@ public sealed class PasswordService : IPasswordService
         return ok;
     }
 
+    public async Task<int> DeleteManyAsync(IReadOnlyCollection<string> ids, CancellationToken ct = default)
+    {
+        EnsureUnlocked();
+        if (ids.Count == 0)
+        {
+            return 0;
+        }
+
+        var deleted = await _repository.DeleteManyAsync(ids, ct).ConfigureAwait(false);
+        await AuditAsync("delete_many", $"共 {deleted} 条", deleted > 0).ConfigureAwait(false);
+        if (deleted > 0)
+        {
+            InvalidateIndex();
+        }
+
+        return deleted;
+    }
+
     public async Task<bool> ToggleFavoriteAsync(string id, CancellationToken ct = default)
     {
         EnsureUnlocked();
