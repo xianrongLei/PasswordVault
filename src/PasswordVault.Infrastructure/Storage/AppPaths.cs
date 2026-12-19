@@ -46,9 +46,8 @@ public sealed class AppPaths
     {
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(BootstrapKeyPath, writable: false);
-            if (key?.GetValue(DataRootValueName) is string configured &&
-                configured.Trim().Length > 0)
+            var configured = DataRootMover.GetConfiguredRoot();
+            if (!string.IsNullOrWhiteSpace(configured))
             {
                 var root = Path.Combine(configured.Trim(), AppFolderName);
                 Directory.CreateDirectory(root);

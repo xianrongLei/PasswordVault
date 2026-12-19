@@ -1,10 +1,13 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using PasswordVault.Core.Configuration;
 using PasswordVault.Core.Interfaces;
 using PasswordVault.Desktop.ViewModels;
 using PasswordVault.Infrastructure.Configuration;
 using PasswordVault.Infrastructure.Startup;
+using PasswordVault.Infrastructure.Storage;
 using Serilog;
 
 namespace PasswordVault.Desktop;
@@ -43,6 +46,9 @@ public partial class SettingsWindow : Window
         ClipboardSecondsBox.Text = options.Clipboard.ClearAfterSeconds.ToString();
         AutostartCheck.IsChecked = options.Startup.Autostart;
         ApiPortBox.Text = options.Api.Port.ToString();
+
+        // 数据根位置（注册表引导指针；空 = 默认 %LOCALAPPDATA%）
+        DataRootBox.Text = DataRootMover.GetConfiguredRoot()?.Trim() ?? string.Empty;
 
         // 主题选择（即时预览；取消则还原，保存才写入配置）
         _initialTheme = options.Ui.Theme;
@@ -178,5 +184,71 @@ public partial class SettingsWindow : Window
 
         _vm.ApplyOptions(options);
         DialogResult = true;
+    }
+
+    private void BrowseDataRoot_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "选择数据存放位置（其下将创建 PasswordVault 子目录）",
+        };
+        if (dialog.ShowDialog(this) == true)
+        {
+            DataRootBox.Text = dialog.FolderName;
+        }
+    }
+
+    /// <summary>迁移数据目录：复制整棵数据树 → 写注册表引导 → 提示重启生效。</summary>
+    private void ApplyDataRoot_Click(object sender, RoutedEventArgs e)
+    {
+        var target = DataRootBox.Text.Trim();
+        var current = AppPaths.CreateDefault();
+        try
+        {
+            string effectiveRoot;
+            if (target.Length == 0)
+            {
+                effectiveRoot = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    AppPaths.AppFolderName);
+            }
+            else
+            {
+                if (!Path.IsPathRooted(target))
+                {
+                    SettingsError.Text = "数据目录必须是绝对路径（如 D:\\Passwords）";
+                    return;
+                }
+
+                effectiveRoot = Path.Combine(target, AppPaths.AppFolderName);
+            }
+
+            var sameRoot = string.Equals(
+                Path.GetFullPath(effectiveRoot).TrimEnd('\\'),
+                current.Root.TrimEnd('\\'),
+                StringComparison.OrdinalIgnoreCase);
+            if (sameRoot)
+            {
+                DataRootMover.SetConfiguredRoot(target.Length == 0 ? null : target);
+                MessageBox.Show(this, "数据目录没有变化，已确认当前设置。",
+                    "数据目录", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var (copied, skipped) = DataRootMover.CopyTree(current.Root, effectiveRoot);
+            DataRootMover.SetConfiguredRoot(target.Length == 0 ? null : target);
+            Log.Information("数据目录迁移：复制 {Copied} 个文件（跳过 {Skipped} 个），重启后生效",
+                copied, skipped);
+            MessageBox.Show(this,
+                $"已复制 {copied} 个文件到 {effectiveRoot}" +
+                (skipped > 0 ? $"（{skipped} 个正被占用已跳过）" : "") +
+                "。\n新位置已记住，重启程序后生效——建议现在重启。",
+                "数据目录迁移", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            SettingsError.Text = "迁移失败: " + ex.Message;
+            Log.Warning(ex, "数据目录迁移失败");
+        }
     }
 }

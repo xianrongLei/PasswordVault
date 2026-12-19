@@ -5,13 +5,14 @@ Windows 原生本地密码管理器：单机、离线、数据全部保存在你
 
 ## 1. 运行模型
 
-- 双击 `PasswordVault.exe` 即可运行，无需安装（自包含，绿色便携）。
+- 安装版运行 `PasswordVault-Setup-x.y.z.exe`（当前用户安装，免管理员权限）；便携版解压即用（自包含 .NET）。
 - 程序常驻系统托盘：关闭主窗口只是隐藏，程序继续在后台运行。
   真正退出请用托盘右键菜单 →「退出程序」。
 - 默认在当前 Windows 用户登录时自动启动（可在设置中关闭）。
-- 所有数据位于 `%LOCALAPPDATA%\PasswordVault\`（data / backups / logs / config），
-  可用注册表 `HKCU\Software\PasswordVault\DataRoot`（REG_SZ）改到其它盘（如 NAS 同步盘），
-  实际数据根 = `DataRoot\PasswordVault`。建议把 `data\` 排除出云盘实时同步（SQLite 运行文件），
+- 数据目录在「设置 → 数据目录」中指定（留空 = 默认 `%LOCALAPPDATA%\PasswordVault`），
+  填目标盘根路径（如 NAS 同步盘 `D:\MyCloud`）后点「迁移并应用」，程序自动搬运数据并重启生效，
+  实际数据根 = `指定路径\PasswordVault\`（data / backups / logs / config）。
+  建议把 `data\` 排除出云盘实时同步（SQLite 运行文件），
   异地备份交给 `backups\*.pvb` 加密备份即可。
   与程序所在目录完全分离，程序可随时移动或升级。
 
@@ -103,15 +104,18 @@ curl -X POST -H "Authorization: Bearer <Token>" \
 
 ## 8. 数据位置、迁移与删除
 
+按当前数据目录设置显示（默认 `%LOCALAPPDATA%\PasswordVault\`，可在「设置 → 数据目录」修改）：
+
 | 内容 | 位置 |
 | --- | --- |
-| 数据库 | `%LOCALAPPDATA%\PasswordVault\data\vault.db` |
-| 备份 | `%LOCALAPPDATA%\PasswordVault\backups\` |
-| 配置 | `%LOCALAPPDATA%\PasswordVault\config\appsettings.json` |
-| 日志 | `%LOCALAPPDATA%\PasswordVault\logs\`（不含任何密码明文） |
+| 数据库 | `<数据目录>\data\vault.db` |
+| 备份 | `<数据目录>\backups\` |
+| 配置 | `<数据目录>\config\appsettings.json` |
+| 日志 | `<数据目录>\logs\`（不含任何密码明文） |
 
-- **迁移**：拷走 `vault.db`（或做一份 `.pvb` 备份）+ 记住主密码，在新机器上装好程序放回原路径即可。
-- **彻底删除数据**：退出程序后删除 `%LOCALAPPDATA%\PasswordVault\` 整个目录。
+- **换数据目录**：「设置 → 数据目录」填新路径 →「迁移并应用」，数据自动搬运、重启生效。
+- **换机器迁移**：拷走 `vault.db`（或做一份 `.pvb` 备份）+ 记住主密码，在新机器上装好程序放回数据目录即可。
+- **彻底删除数据**：退出程序后删除整个数据目录。
 - 卸载程序不会自动删除数据目录。
 
 ## 9. 常见问题

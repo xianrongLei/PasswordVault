@@ -10,3 +10,6 @@ TestResults/
 artifacts/
 dist
 tmp/
+
+publish/
+installer-output/

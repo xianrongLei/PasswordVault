@@ -30,6 +30,14 @@
                 <ComboBox x:Name="ThemeCombo" Width="140" Margin="10,0,0,0" SelectionChanged="Theme_Changed"/>
                 <TextBlock Text="切换即时生效" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="12,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
+            <TextBlock Text="数据目录（修改后需重启程序生效）" FontWeight="SemiBold" Margin="0,16,0,4"/>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <TextBox x:Name="DataRootBox" Width="380" VerticalAlignment="Center"/>
+                <Button Content="浏览..." Margin="8,0,0,0" Click="BrowseDataRoot_Click"/>
+                <Button Content="迁移并应用" Margin="8,0,0,0" Click="ApplyDataRoot_Click"/>
+            </StackPanel>
+            <TextBlock Text="留空 = 默认 %LOCALAPPDATA%\PasswordVault。迁移会把全部数据复制到新位置并记住选择；请尽快重启生效（重启前的新改动仍写入旧目录）。"
+                       Foreground="{DynamicResource Brush.Text.Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
             <TextBlock Text="HTTP API（修改后需重启程序生效）" FontWeight="SemiBold" Margin="0,16,0,4"/>
             <StackPanel Orientation="Horizontal" Margin="0,2">
                 <TextBlock Text="端口" VerticalAlignment="Center"/>

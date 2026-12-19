@@ -1,58 +1,131 @@
 # PasswordVault
 
-Windows 原生密码管理器（开发中）。规格书：`plan.md`；开发总指令：`start.md`。
+**Windows 原生 · 本地优先 · 完全离线**的密码管理器——WPF 图形界面与本地 HTTP API 共享同一套核心，**AI Agent 可以通过 Token 授权安全地检索密码**。
 
-- 技术栈：C# / .NET 10 LTS / WPF / ASP.NET Core Minimal API / SQLite / Dapper / AES-256-GCM / Argon2id
-- 当前进度：**阶段 6（测试与交付）已完成 —— 第一版全部 6 个阶段完成**
+单文件 exe、零运行时安装、数据就在你自己的磁盘上。
 
-## 环境要求
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
+![.NET](https://img.shields.io/badge/.NET%2010-LTS-512BD4)
+![Tests](https://img.shields.io/badge/tests-166%20passed-4c1?logo=xunit)
+![Encryption](https://img.shields.io/badge/encryption-Argon2id%20%2B%20AES--256--GCM-green)
+![Zero cloud](https://img.shields.io/badge/cloud-0-orange)
 
-- Windows 10/11 x64
-- .NET 10 SDK（`winget install Microsoft.DotNet.SDK.10`）
+## 界面
 
-## 常用命令
+| 主界面（列表 + 详情） | 编辑记录 |
+|---|---|
+| <img src="assets/screenshots/main.png" width="430"> | <img src="assets/screenshots/edit.png" width="280"> |
+
+| 设置（含数据目录迁移） | Agent Token 创建 | 快速搜索（Ctrl+Shift+P） |
+|---|---|---|
+| <img src="assets/screenshots/settings.png" width="260"> | <img src="assets/screenshots/token.png" width="230"> | <img src="assets/screenshots/search.png" width="280"> |
+
+## 🤖 AI Agent 原生接入（核心亮点）
+
+市面上的密码管理器要么把 Agent 挡在门外，要么给一把"主密码级"的全权限钥匙。PasswordVault 给的是**最小权限的本地 API**：
+
+- **只监听 `127.0.0.1`**：不暴露局域网；Host 头校验防 DNS Rebinding、无通配 CORS、请求限流、`Cache-Control: no-store`。
+- **7 档细粒度权限**：`vault:status / search / read / reveal / write / delete / admin`。给 Agent 的 Token 默认**只读**——能查账号、能取密码，但删不掉、改不了、也管不了 Token。
+- **Agent 永远无法解锁**：解锁只能在 GUI 输入主密码。保险库锁着时，所有 Token 一律收到 `VAULT_LOCKED`——本机恶意进程即使偷到 Token 也读不走锁着的库。
+- **Token 只存哈希**：明文仅创建时展示一次；泄露只能撤销重建，无法从数据库反推。
+- **CLI 自助建权**（无人值守场景）：
+
+  ```bash
+  PasswordVault.exe --create-token "Hermes Agent" --scopes vault:search,vault:read,vault:reveal
+  ```
+
+Agent 侧接入只需一个 Bearer Token：
 
 ```bash
-# 还原（生成/校验 packages.lock.json）
-dotnet restore
-
-# Debug / Release 编译
-dotnet build -c Debug
-dotnet build -c Release
-
-# 运行全部测试
-dotnet test -c Release
-
-# 本地运行
-dotnet run --project src/PasswordVault.Desktop
-
-# 自包含单文件发布（WPF 需实际验证，见规格书 11.4）
-dotnet publish src/PasswordVault.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+BASE=http://127.0.0.1:18765/api/v1
+curl -H "Authorization: Bearer $TOKEN" "$BASE/search?q=github"
+curl -H "Authorization: Bearer $TOKEN" "$BASE/passwords/<id>"
+curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 ```
 
-## 运行时数据
+<details>
+<summary>完整路由表</summary>
 
-程序运行后数据全部位于 `%LOCALAPPDATA%\PasswordVault\`（data / backups / logs / config；
-可用注册表 `HKCU\Software\PasswordVault\DataRoot` 改到其它盘，实际根 = `DataRoot\PasswordVault`），
-与程序目录完全分离，可整体迁移。
+| 方法 | 路径 | 所需权限 |
+|---|---|---|
+| GET | `/health` | 无需认证（仅存活探测） |
+| GET | `/vault/status` | status |
+| GET | `/search?q=&category=&tag=&favorites=` | search |
+| GET | `/passwords/{id}` | read |
+| POST | `/secrets/{id}/reveal` | reveal |
+| POST / PUT | `/passwords`、`/passwords/{id}` | write |
+| DELETE | `/passwords/{id}` | delete |
+| GET / POST / DELETE | `/tokens`、`/tokens/{id}` | admin |
+| POST | `/vault/lock` | admin |
 
-## 开发阶段
+</details>
 
-1. **项目基础设施** ✅（Solution、依赖关系、配置、Serilog、单实例、自启动、Release 发布）
-2. **加密与数据库** ✅（SQLite+版本化迁移、Argon2id、AES-256-GCM、DEK/KEK 信封加密、初始化/解锁/锁定/主密码轮换、加密安全测试）
-3. **核心业务** ✅（CRUD、收藏、分类标签、内存搜索索引、CSV/JSON 导入、加密备份恢复）
-4. **Windows GUI** ✅（WPF 主窗口三态界面、系统托盘、全局快捷键 Ctrl+Shift+P/L/N、密码生成器、剪贴板定时清除、自动锁定/锁屏锁定、导入/备份/恢复对话框）
-5. **HTTP API** ✅（Kestrel 仅监听 127.0.0.1、Token SHA-256 哈希+固定时间比较、Scope 授权、Host 头校验防 DNS Rebinding、限流、Cache-Control: no-store、搜索/读取/reveal/写入/锁定/Token 管理、GUI 设置页 Token 管理、端到端 curl 验证）
-6. **测试与交付** ✅（156 项自动化测试：单元/API 集成/加密/数据库损坏与迁移恢复；GUI 深色+浅色主题渲染核验；便携式发布 `dist\PasswordVault\`；用户手册 `docs\user-manual.md`；CLI `--init` / `--create-token`）
+## 🔐 安全模型
 
-## 界面主题
+| 层 | 实现 |
+|---|---|
+| 密钥派生 | Argon2id（内存/迭代参数按规格书基准调优） |
+| 密钥架构 | 主密码 → KEK → 包裹 DEK（信封加密：改主密码无需重加密全部数据） |
+| 数据加密 | 整条记录 JSON → AES-256-GCM，**数据库文件不含任何明文**（含标题、URL、备注） |
+| 剪贴板 | 复制密码 N 秒后自动清除；Win11 22H2+ 同时清系统剪贴板历史（Win+V） |
+| 审计 | 每次 CRUD / 解锁 / Token 调用写本地审计日志，日志永不记录密码明文 |
+| 依赖 | 全部固定版本 + `packages.lock.json`；无自制加密算法，仅用经审定的库 |
 
-- 深色 / 浅色 / 跟随系统（默认），设置页即时切换；标题栏随主题同步（DWM）。
-- 现代控件样式（扁平圆角、悬停/聚焦状态），零额外第三方 UI 依赖。
+## ✨ 功能
 
-## 便携发布与命令行
+- 暗黑主题（跟随系统/浅色/深色即时切换）、全键盘快捷键、托盘常驻 + 开机静默自启
+- 分类 / 标签 / 收藏 / 实时搜索 / `Ctrl+Shift+P` 快速搜索浮窗
+- 密码生成器（长度 / 字符集 / 避开易混淆字符）
+- 批量删除（多选 + 单事务）、CSV 导入（Bitwarden / Chrome 格式预览）、`.pvb` 加密备份
+- **数据目录可选**：设置里直接迁移到任意盘（NAS / 云同步盘），不写死 AppData
+- 空闲自动锁定（含「永不锁定」档）+ Windows 锁屏联动锁定
 
-- 便携发布目录：`dist\PasswordVault\`（自包含单文件 + 原生依赖 + README.txt，免安装）。
-- 命令行：`PasswordVault.exe --init "<主密码>"`（无人值守初始化）、
-  `PasswordVault.exe --create-token "<名称>"`（创建 Agent Token，明文打印一次）。
-- 用户手册：`docs\user-manual.md`。
+## 📦 下载与安装
+
+到 [Releases](../../releases) 下载：
+
+- **PasswordVault-Setup-x.y.z.exe** — 安装版（开始菜单快捷方式，可勾选开机自启）
+- **PasswordVault-x.y.z-portable-win-x64.zip** — 便携版，解压即用（自包含 .NET，无需安装运行时）
+
+首次启动设置主密码即可。**主密码无法找回**——忘了只能重置保险库。
+
+## 🛠️ 从源码构建
+
+要求：Windows 10/11 x64 + [.NET 10 SDK](https://dotnet.microsoft.com/)。
+
+```bash
+dotnet restore          # 依赖版本全部锁定（packages.lock.json）
+dotnet build -c Release
+dotnet test  -c Release # 166 个测试
+dotnet publish src/PasswordVault.Desktop -c Release -r win-x64 \
+    --self-contained true -p:PublishSingleFile=true -o publish
+```
+
+## 🗂️ 项目结构
+
+```
+src/
+  PasswordVault.Core/           # 领域模型、接口、配置（不依赖 UI / SQLite）
+  PasswordVault.Security/       # Argon2id、AES-GCM、信封加密、密钥管理
+  PasswordVault.Infrastructure/ # SQLite(Dapper)、仓储、备份、导入、配置加载
+  PasswordVault.Api/            # ASP.NET Core Minimal API（内嵌于同一进程）
+  PasswordVault.WinRT/          # Win11 剪贴板历史清理投影
+  PasswordVault.Desktop/        # WPF GUI（单进程三入口：GUI + API + CLI）
+tests/                          # 4 个测试工程，166 用例
+docs/                           # 用户手册、架构文档
+plan.md / start.md              # 技术开发规格书 / 开发纪律
+```
+
+架构红线：GUI 与 API 共用同一套 Core 业务，**不存在两套实现**；GUI 不直接碰 SQL，API 不绕过仓储。
+
+## 🗺️ Roadmap
+
+- [ ] MCP Server（Agent 免 HTTP 直连）
+- [ ] 浏览器扩展自动填充
+- [ ] DPAPI 免主密码快速解锁（Windows Hello 风格）
+- [ ] 多设备同步（基于 `.pvb` 加密备份的合并协议）
+- [ ] 中英双语 UI
+
+## 📄 License
+
+[MIT](LICENSE)

@@ -6,7 +6,7 @@
     <Deterministic>true</Deterministic>
     <!-- 所有 NuGet 依赖锁定版本，生成 packages.lock.json -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <Version>0.1.0</Version>
+    <Version>1.1.0</Version>
     <Product>PasswordVault</Product>
     <Company>PasswordVault</Company>
     <NeutralLanguage>zh-CN</NeutralLanguage>
