@@ -126,6 +126,23 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task 搜索_仅改搜索词即自动过滤_无需手动刷新()
+    {
+        // 回归：曾漏挂 OnSearchTextChanged，输入后列表不动、切分类才出结果。
+        var (vm, _) = await UnlockedVmAsync(
+            TestRecords.Make("a", "GitHub", "工作"),
+            TestRecords.Make("b", "Google", "个人"));
+        vm.SearchText = "hub";
+        await Task.Yield();
+        Assert.Single(vm.Records);
+        Assert.Equal("GitHub", vm.Records[0].Title);
+
+        vm.SearchText = string.Empty;
+        await Task.Yield();
+        Assert.Equal(2, vm.Records.Count);
+    }
+
+    [Fact]
     public async Task 筛选_只看收藏()
     {
         var (vm, _) = await UnlockedVmAsync(

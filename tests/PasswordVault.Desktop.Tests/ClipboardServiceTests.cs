@@ -106,8 +106,19 @@ public class ClipboardServiceTests
                 // 先制造一条历史（历史开启时）
                 System.Windows.Clipboard.SetText("hist-" + Guid.NewGuid().ToString("N"));
 
-                // Windows 11 22H2+ 才有历史清除 API；低版本应优雅返回 false 而非抛异常
-                bool ok = ClipboardService.TryClearHistory();
+                // Windows 11 22H2+ 才有历史清除 API；低版本应优雅返回 false 而非抛异常。
+                // 剪贴板是系统级共享资源，偶发被其它进程占用导致瞬时失败——重试消化竞争，
+                // 但保留"最终必须成功"的断言，不放宽要求。
+                bool ok = false;
+                for (var attempt = 0; attempt < 6 && !ok; attempt++)
+                {
+                    ok = ClipboardService.TryClearHistory();
+                    if (!ok && PasswordVault.WinRT.ClipboardHistory.IsOsSupported())
+                    {
+                        Thread.Sleep(250);
+                    }
+                }
+
                 Assert.True(
                     ok || !PasswordVault.WinRT.ClipboardHistory.IsOsSupported(),
                     "TryClearHistory 在未抛异常的情况下应成功（本机 OS 支持历史清除 API）");

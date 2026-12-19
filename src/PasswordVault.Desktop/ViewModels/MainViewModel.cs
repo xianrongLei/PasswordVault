@@ -57,6 +57,16 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _searchText = string.Empty;
 
+    // 搜索词变化必须主动触发过滤：此前只有 ActiveFilter 变化才刷新，导致输入后无反应、
+    // 切换分类才显示结果。XAML 绑定已带 Delay=150 防抖，RefreshAsync 自带重入保护。
+    partial void OnSearchTextChanged(string value)
+    {
+        if (IsUnlocked)
+        {
+            _ = RefreshAsync();
+        }
+    }
+
     /// <summary>null = 全部；"__fav__" = 收藏；其余 = 分类名。</summary>
     [ObservableProperty]
     private string? _activeFilter;

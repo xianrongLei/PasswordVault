@@ -1,3 +1,5 @@
+[English](README.en.md) | [**简体中文**](README.md)
+
 # PasswordVault
 
 **Windows 原生 · 本地优先 · 完全离线**的密码管理器——WPF 图形界面与本地 HTTP API 共享同一套核心，**AI Agent 可以通过 Token 授权安全地检索密码**。
@@ -6,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%2010-LTS-512BD4)
-![Tests](https://img.shields.io/badge/tests-166%20passed-4c1?logo=xunit)
+![Tests](https://img.shields.io/badge/tests-167%20passed-4c1?logo=xunit)
 ![Encryption](https://img.shields.io/badge/encryption-Argon2id%20%2B%20AES--256--GCM-green)
 ![Zero cloud](https://img.shields.io/badge/cloud-0-orange)
 
@@ -96,7 +98,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 ```bash
 dotnet restore          # 依赖版本全部锁定（packages.lock.json）
 dotnet build -c Release
-dotnet test  -c Release # 166 个测试
+dotnet test  -c Release # 167 个测试
 dotnet publish src/PasswordVault.Desktop -c Release -r win-x64 \
     --self-contained true -p:PublishSingleFile=true -o publish
 ```
