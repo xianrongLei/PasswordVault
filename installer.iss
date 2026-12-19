@@ -1,6 +1,6 @@
 ; PasswordVault 安装版脚本（per-user 安装，免 UAC）
 #define MyAppName "PasswordVault"
-#define MyAppVersion "1.1.0"
+#define MyAppVersion "1.2.0"
 #define MyAppExeName "PasswordVault.exe"
 
 [Setup]

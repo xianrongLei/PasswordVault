@@ -120,7 +120,7 @@
       "passwordvault.api": {
         "type": "Project",
         "dependencies": {
-          "PasswordVault.Core": "[1.1.0, )"
+          "PasswordVault.Core": "[1.2.0, )"
         }
       },
       "passwordvault.core": {
@@ -134,7 +134,7 @@
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.16, )",
           "Microsoft.Extensions.Configuration.Json": "[10.0.16, )",
-          "PasswordVault.Core": "[1.1.0, )",
+          "PasswordVault.Core": "[1.2.0, )",
           "Serilog": "[4.4.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
