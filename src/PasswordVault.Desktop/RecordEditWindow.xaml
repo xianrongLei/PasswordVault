@@ -15,38 +15,38 @@
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
             <StackPanel>
-                <TextBlock Text="名称 *" Margin="0,2"/>
+                <TextBlock Text="{DynamicResource Str048}" Margin="0,2"/>
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
-                <TextBlock Text="用户名" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str022}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding UserName}" Margin="0,2"/>
-                <TextBlock Text="密码 *" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str049}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
-                <Expander Header="密码生成器" Margin="0,6,0,2" IsExpanded="False">
+                <Expander Header="{DynamicResource Str050}" Margin="0,6,0,2" IsExpanded="False">
                     <StackPanel Margin="8,4">
                         <StackPanel Orientation="Horizontal" Margin="0,2">
-                            <TextBlock Text="长度" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Str051}" VerticalAlignment="Center"/>
                             <TextBox Width="52" Margin="8,0,0,0" Text="{Binding GenerateLength}"/>
-                            <CheckBox Content="大写" Margin="12,0,0,0" IsChecked="{Binding GenerateUpper}" VerticalContentAlignment="Center"/>
-                            <CheckBox Content="小写" Margin="8,0,0,0" IsChecked="{Binding GenerateLower}" VerticalContentAlignment="Center"/>
-                            <CheckBox Content="数字" Margin="8,0,0,0" IsChecked="{Binding GenerateDigits}" VerticalContentAlignment="Center"/>
-                            <CheckBox Content="符号" Margin="8,0,0,0" IsChecked="{Binding GenerateSymbols}" VerticalContentAlignment="Center"/>
-                            <CheckBox Content="避开易混淆" Margin="8,0,0,0" IsChecked="{Binding GenerateAvoidAmbiguous}" VerticalContentAlignment="Center"/>
-                            <Button Content="生成" Margin="12,0,0,0" Command="{Binding GeneratePasswordCommand}"/>
+                            <CheckBox Content="{DynamicResource Str052}" Margin="12,0,0,0" IsChecked="{Binding GenerateUpper}" VerticalContentAlignment="Center"/>
+                            <CheckBox Content="{DynamicResource Str053}" Margin="8,0,0,0" IsChecked="{Binding GenerateLower}" VerticalContentAlignment="Center"/>
+                            <CheckBox Content="{DynamicResource Str054}" Margin="8,0,0,0" IsChecked="{Binding GenerateDigits}" VerticalContentAlignment="Center"/>
+                            <CheckBox Content="{DynamicResource Str055}" Margin="8,0,0,0" IsChecked="{Binding GenerateSymbols}" VerticalContentAlignment="Center"/>
+                            <CheckBox Content="{DynamicResource Str056}" Margin="8,0,0,0" IsChecked="{Binding GenerateAvoidAmbiguous}" VerticalContentAlignment="Center"/>
+                            <Button Content="{DynamicResource Str057}" Margin="12,0,0,0" Command="{Binding GeneratePasswordCommand}"/>
                         </StackPanel>
                     </StackPanel>
                 </Expander>
-                <TextBlock Text="网址" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str025}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding Url}" Margin="0,2"/>
-                <TextBlock Text="分类" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str026}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding Category}" Margin="0,2"/>
-                <TextBlock Text="标签（用 ; 分隔）" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str058}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding TagsText}" Margin="0,2"/>
-                <TextBlock Text="备注" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str028}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"
                          MinHeight="64" MaxHeight="160" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"/>
-                <CheckBox Content="收藏" IsChecked="{Binding Favorite}" Margin="0,8,0,2"/>
-                <TextBlock Text="自定义字段" Margin="0,8,0,2" FontWeight="SemiBold"/>
+                <CheckBox Content="{DynamicResource Str035}" IsChecked="{Binding Favorite}" Margin="0,8,0,2"/>
+                <TextBlock Text="{DynamicResource Str059}" Margin="0,8,0,2" FontWeight="SemiBold"/>
                 <ItemsControl ItemsSource="{Binding CustomFields}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -65,15 +65,15 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Content="＋ 添加字段" HorizontalAlignment="Left" Margin="0,4,0,0"
+                <Button Content="{DynamicResource Str060}" HorizontalAlignment="Left" Margin="0,4,0,0"
                         Command="{Binding AddCustomFieldCommand}"/>
                 <TextBlock Text="{Binding ValidationError}" Foreground="{DynamicResource Brush.Danger}" Margin="0,8,0,0" TextWrapping="Wrap"
                            Visibility="{Binding ValidationError, Converter={StaticResource StrVis}}"/>
             </StackPanel>
         </ScrollViewer>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,16,0">
-            <Button Content="保存" Width="80" Height="30" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
-            <Button Content="取消" Width="80" Height="30" IsCancel="True"/>
+            <Button Content="{DynamicResource Str061}" Width="80" Height="30" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+            <Button Content="{DynamicResource Str004}" Width="80" Height="30" IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

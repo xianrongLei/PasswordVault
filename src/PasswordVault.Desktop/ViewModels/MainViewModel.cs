@@ -123,7 +123,7 @@ public partial class MainViewModel : ObservableObject
         ErrorMessage = null;
         if (MasterPasswordInput != ConfirmPasswordInput)
         {
-            ErrorMessage = "两次输入的主密码不一致";
+            ErrorMessage = LocaleManager.T("Str159");
             return;
         }
 
@@ -151,7 +151,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (IncorrectMasterPasswordException)
         {
-            ErrorMessage = "主密码不正确";
+            ErrorMessage = LocaleManager.T("Str160");
         }
         catch (VaultException ex)
         {
@@ -170,7 +170,7 @@ public partial class MainViewModel : ObservableObject
         FilterItems.Clear();
         IsPasswordRevealed = false;
         ViewState = AppViewState.Locked;
-        StatusText = "保险库已锁定";
+        StatusText = LocaleManager.T("Str019");
     }
 
     private void OnUnlocked()
@@ -259,7 +259,7 @@ public partial class MainViewModel : ObservableObject
                 : Records.FirstOrDefault(r => r.Id == previousId) ?? Records.FirstOrDefault();
             SelectedRecord = target;
 
-            StatusText = $"{Records.Count} 条记录";
+            StatusText = string.Format(LocaleManager.T("Str161"), Records.Count);
             await ReloadDetailAsync();
         }
         catch (VaultLockedException)
@@ -359,7 +359,7 @@ public partial class MainViewModel : ObservableObject
         {
             var record = await _passwords.GetAsync(SelectedRecord.Id);
             _clipboard.CopySecret(record.Password, _options.Clipboard.ClearAfterSeconds);
-            StatusText = $"已复制密码，{_options.Clipboard.ClearAfterSeconds} 秒后尝试清除";
+            StatusText = string.Format(LocaleManager.T("Str162"), _options.Clipboard.ClearAfterSeconds);
             NotifyActivity();
         }
         catch (VaultLockedException)
@@ -373,7 +373,7 @@ public partial class MainViewModel : ObservableObject
         if (Detail is { UserName.Length: > 0 })
         {
             _clipboard.CopyText(Detail.UserName);
-            StatusText = "已复制用户名";
+            StatusText = LocaleManager.T("Str163");
         }
     }
 
@@ -401,7 +401,7 @@ public partial class MainViewModel : ObservableObject
     public async Task<ImportResult> ConfirmImportAsync(ImportPreview preview)
     {
         var result = await _import.ImportAsync(preview);
-        StatusText = $"导入完成：{result.Imported} 条，跳过 {result.Skipped} 条";
+        StatusText = string.Format(LocaleManager.T("Str164"), result.Imported, result.Skipped);
         await RefreshAsync();
         return result;
     }
@@ -409,14 +409,14 @@ public partial class MainViewModel : ObservableObject
     public async Task<BackupResult> BackupAsync(string filePath, string backupPassword)
     {
         var result = await _backup.CreateBackupAsync(filePath, backupPassword);
-        StatusText = $"备份完成：{result.RecordCount} 条记录";
+        StatusText = string.Format(LocaleManager.T("Str165"), result.RecordCount);
         return result;
     }
 
     public async Task<RestoreResult> RestoreAsync(string filePath, string backupPassword, RestoreMode mode)
     {
         var result = await _backup.RestoreBackupAsync(filePath, backupPassword, mode);
-        StatusText = $"恢复完成：导入 {result.Imported} 条，跳过 {result.Skipped} 条";
+        StatusText = string.Format(LocaleManager.T("Str166"), result.Imported, result.Skipped);
         await RefreshAsync();
         return result;
     }

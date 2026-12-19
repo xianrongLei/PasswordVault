@@ -36,7 +36,7 @@ public partial class RecordEditViewModel : ObservableObject
 
     public bool IsNew { get; }
 
-    public string WindowTitle => IsNew ? "新增密码" : "编辑密码";
+    public string WindowTitle => IsNew ? LocaleManager.T("Str167") : LocaleManager.T("Str168");
 
     [ObservableProperty]
     private string _title = string.Empty;
@@ -118,13 +118,13 @@ public partial class RecordEditViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Title))
         {
-            ValidationError = "名称不能为空";
+            ValidationError = LocaleManager.T("Str169");
             return null;
         }
 
         if (Password.Length == 0)
         {
-            ValidationError = "密码不能为空";
+            ValidationError = LocaleManager.T("Str170");
             return null;
         }
 

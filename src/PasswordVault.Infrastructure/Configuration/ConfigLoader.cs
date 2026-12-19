@@ -76,5 +76,8 @@ public static class ConfigLoader
 
         var theme = (options.Ui.Theme ?? string.Empty).Trim().ToLowerInvariant();
         options.Ui.Theme = theme is "light" or "dark" ? theme : "system";
+
+        var language = (options.Ui.Language ?? string.Empty).Trim().ToLowerInvariant();
+        options.Ui.Language = language is "zh" or "en" ? language : "system";
     }
 }

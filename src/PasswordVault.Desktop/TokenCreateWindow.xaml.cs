@@ -23,7 +23,7 @@ public partial class TokenCreateWindow : Window
         var name = NameBox.Text.Trim();
         if (name.Length == 0)
         {
-            CreateError.Text = "Agent 名称不能为空";
+            CreateError.Text = LocaleManager.T("Str155");
             return;
         }
 
@@ -65,14 +65,14 @@ public partial class TokenCreateWindow : Window
 
         if (scopes.Count == 0)
         {
-            CreateError.Text = "至少选择一项权限";
+            CreateError.Text = LocaleManager.T("Str156");
             return;
         }
 
         var tokens = (Application.Current as App)?.TokenService;
         if (tokens is null)
         {
-            CreateError.Text = "Token 服务不可用";
+            CreateError.Text = LocaleManager.T("Str157");
             return;
         }
 
@@ -100,7 +100,7 @@ public partial class TokenCreateWindow : Window
         }
         catch (Exception ex)
         {
-            CreateError.Text = "创建失败: " + ex.Message;
+            CreateError.Text = LocaleManager.T("Str158") + ex.Message;
         }
     }
 

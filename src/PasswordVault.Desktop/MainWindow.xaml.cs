@@ -71,23 +71,33 @@ public partial class MainWindow : Window
         PreviewMouseDown += (_, _) => _vm.NotifyActivity();
 
         UpdateStateUi();
+
+        // 语言切换后刷新代码侧文案（XAML DynamicResource 自动更新，这里补状态栏/托盘/筛选名）
+        LocaleManager.LanguageChanged += OnLanguageChanged;
+        Closed += (_, _) => LocaleManager.LanguageChanged -= OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged()
+    {
+        UpdateStateUi();
+        _ = _vm.RefreshAsync();
     }
 
     private void UpdateStateUi()
     {
         var badge = _vm.ViewState switch
         {
-            AppViewState.Unlocked => "已解锁",
-            AppViewState.Locked => "已锁定",
-            _ => "未初始化",
+            AppViewState.Unlocked => LocaleManager.T("Str106"),
+            AppViewState.Locked => LocaleManager.T("Str107"),
+            _ => LocaleManager.T("Str108"),
         };
         var api = !_vm.Options.Api.Enabled
-            ? "HTTP API: 已禁用"
+            ? LocaleManager.T("Str109")
             : _apiHost.IsRunning
-                ? _vm.IsUnlocked ? "HTTP API: 运行中" : "HTTP API: 运行中（锁定中禁止读取秘密）"
+                ? _vm.IsUnlocked ? LocaleManager.T("Str110") : LocaleManager.T("Str111")
                 : _apiHost.StartError is not null
-                    ? "HTTP API: 异常（详见日志）"
-                    : "HTTP API: 未启动";
+                    ? LocaleManager.T("Str112")
+                    : LocaleManager.T("Str113");
         StateBadge.Text = badge;
         TrayIcon.ToolTipText = "PasswordVault · " + badge;
         TrayApiItem.Header = api;
@@ -147,7 +157,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.ErrorMessage = "操作失败: " + ex.Message;
+            _vm.ErrorMessage = LocaleManager.T("Str114") + ex.Message;
             Log.Warning(ex, "保险库入口操作失败");
         }
     }
@@ -205,7 +215,7 @@ public partial class MainWindow : Window
     private void Reveal_Click(object sender, RoutedEventArgs e)
     {
         _vm.TogglePasswordReveal();
-        RevealButton.Content = _vm.IsPasswordRevealed ? "隐藏密码" : "显示密码";
+        RevealButton.Content = _vm.IsPasswordRevealed ? LocaleManager.T("Str115") : LocaleManager.T("Str031");
     }
 
     private async void CopyPassword_Click(object sender, RoutedEventArgs e) => await _vm.CopyPasswordAsync();
@@ -243,9 +253,9 @@ public partial class MainWindow : Window
         }
 
         // 规格书 7.2：删除操作必须二次确认（多选时明确告知条数）
-        var what = selected.Count == 1 ? $"“{selected[0].Title}”" : $"选中的 {selected.Count} 项";
+        var what = selected.Count == 1 ? $"“{selected[0].Title}”" : string.Format(LocaleManager.T("Str116"), selected.Count);
         var confirm = MessageBox.Show(
-            this, $"确定删除{what}吗？此操作不可撤销。", "删除确认",
+            this, string.Format(LocaleManager.T("Str117"), what), LocaleManager.T("Str118"),
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm == MessageBoxResult.Yes)
         {
@@ -272,7 +282,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.ErrorMessage = "操作失败: " + ex.Message;
+            _vm.ErrorMessage = LocaleManager.T("Str114") + ex.Message;
             Log.Warning(ex, "业务操作失败");
         }
     }
@@ -288,8 +298,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择要导入的文件",
-            Filter = "CSV / JSON (*.csv;*.json)|*.csv;*.json|所有文件 (*.*)|*.*",
+            Title = LocaleManager.T("Str119"),
+            Filter = LocaleManager.T("Str120"),
         };
         if (dialog.ShowDialog(this) != true)
         {
@@ -311,7 +321,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            _vm.ErrorMessage = "导入失败: " + ex.Message;
+            _vm.ErrorMessage = LocaleManager.T("Str121") + ex.Message;
             Log.Warning(ex, "导入失败");
         }
     }
@@ -320,8 +330,8 @@ public partial class MainWindow : Window
     {
         var dialog = new SaveFileDialog
         {
-            Title = "选择备份保存位置",
-            Filter = "PasswordVault 备份 (*.pvb)|*.pvb",
+            Title = LocaleManager.T("Str122"),
+            Filter = LocaleManager.T("Str123"),
             FileName = $"passwordvault-backup-{DateTime.Now:yyyyMMdd-HHmm}.pvb",
         };
         if (dialog.ShowDialog(this) != true)
@@ -329,7 +339,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var prompt = new PasswordPromptWindow("设置备份口令（至少 8 位）", requireConfirm: true) { Owner = this };
+        var prompt = new PasswordPromptWindow(LocaleManager.T("Str124"), requireConfirm: true) { Owner = this };
         if (prompt.ShowDialog() != true || prompt.Result is null)
         {
             return;
@@ -342,15 +352,15 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择备份文件",
-            Filter = "PasswordVault 备份 (*.pvb)|*.pvb|所有文件 (*.*)|*.*",
+            Title = LocaleManager.T("Str125"),
+            Filter = LocaleManager.T("Str126"),
         };
         if (dialog.ShowDialog(this) != true)
         {
             return;
         }
 
-        var prompt = new PasswordPromptWindow("输入备份口令", requireConfirm: false, showModeSelector: true) { Owner = this };
+        var prompt = new PasswordPromptWindow(LocaleManager.T("Str127"), requireConfirm: false, showModeSelector: true) { Owner = this };
         if (prompt.ShowDialog() != true || prompt.Result is null)
         {
             return;
@@ -380,7 +390,7 @@ public partial class MainWindow : Window
         await _apiHost.StartAsync();
         if (!_apiHost.IsRunning)
         {
-            _vm.StatusText = "HTTP API 启动失败: " + _apiHost.StartError;
+            _vm.StatusText = LocaleManager.T("Str128") + _apiHost.StartError;
             Log.Warning("HTTP API 重试启动失败: {Error}", _apiHost.StartError);
         }
 
@@ -440,8 +450,8 @@ public partial class MainWindow : Window
             if (!_trayTipShown)
             {
                 TrayIcon.ShowBalloonTip(
-                    "PasswordVault 仍在运行",
-                    "已隐藏到系统托盘。要完全退出，请使用托盘菜单中的“退出程序”。",
+                    LocaleManager.T("Str129"),
+                    LocaleManager.T("Str130"),
                     Hardcodet.Wpf.TaskbarNotification.BalloonIcon.Info);
                 _trayTipShown = true;
             }

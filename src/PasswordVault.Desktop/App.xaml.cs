@@ -113,6 +113,7 @@ public partial class App : Application
         // 4.1 主题：应用调色板；各窗口构造函数调用 ThemeManager.StyleWindow（渲染前配色），
         // Loaded 类处理器兜底深色标题栏（DWM，此时句柄已建）。
         ThemeManager.Apply(ThemeManager.Parse(_options.Ui.Theme));
+        LocaleManager.Apply(LocaleManager.Parse(_options.Ui.Language));
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
             new RoutedEventHandler((sender, _) =>
             {

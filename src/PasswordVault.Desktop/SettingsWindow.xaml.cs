@@ -17,15 +17,17 @@ public partial class SettingsWindow : Window
 {
     private static readonly (string Label, int Minutes)[] AutoLockPresets =
     [
-        ("5 分钟", 5), ("10 分钟", 10), ("15 分钟", 15),
-        ("30 分钟", 30), ("60 分钟", 60), ("永不锁定", 0),
+        (LocaleManager.T("Str133"), 5), (LocaleManager.T("Str134"), 10), (LocaleManager.T("Str135"), 15),
+        (LocaleManager.T("Str136"), 30), (LocaleManager.T("Str137"), 60), (LocaleManager.T("Str138"), 0),
     ];
 
     private readonly MainViewModel _vm;
     private bool _loading = true;
     private readonly string _initialTheme;
+    private string _initialLanguage = "system";
 
     private static readonly string[] ThemeKeys = ["system", "light", "dark"];
+    private static readonly string[] LanguageKeys = ["system", "zh", "en"];
 
     public SettingsWindow(MainViewModel vm)
     {
@@ -52,10 +54,17 @@ public partial class SettingsWindow : Window
 
         // 主题选择（即时预览；取消则还原，保存才写入配置）
         _initialTheme = options.Ui.Theme;
-        ThemeCombo.Items.Add("跟随系统");
-        ThemeCombo.Items.Add("浅色");
-        ThemeCombo.Items.Add("深色");
+        ThemeCombo.Items.Add(LocaleManager.T("Str139"));
+        ThemeCombo.Items.Add(LocaleManager.T("Str140"));
+        ThemeCombo.Items.Add(LocaleManager.T("Str141"));
         ThemeCombo.SelectedIndex = Math.Max(0, Array.IndexOf(ThemeKeys, _initialTheme));
+
+        // 语言选择（即时生效；取消则还原，保存才写入配置）
+        _initialLanguage = _vm.Options.Ui.Language;
+        LanguageCombo.Items.Add(LocaleManager.T("Str139"));
+        LanguageCombo.Items.Add("中文");
+        LanguageCombo.Items.Add("English");
+        LanguageCombo.SelectedIndex = Math.Max(0, Array.IndexOf(LanguageKeys, _initialLanguage));
         Closed += (_, _) =>
         {
             if (DialogResult != true)
@@ -64,6 +73,11 @@ public partial class SettingsWindow : Window
                 if (original != ThemeManager.Mode)
                 {
                     ThemeManager.Apply(original);
+                }
+
+                if (LocaleManager.Parse(_initialLanguage) != LocaleManager.Mode)
+                {
+                    LocaleManager.Apply(_initialLanguage);
                 }
             }
         };
@@ -83,6 +97,17 @@ public partial class SettingsWindow : Window
         ThemeManager.Apply(ThemeManager.Parse(ThemeKeys[index]));
     }
 
+    private void Language_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        var index = Math.Clamp(LanguageCombo.SelectedIndex, 0, LanguageKeys.Length - 1);
+        LocaleManager.Apply(LanguageKeys[index]);
+    }
+
     private static IApiTokenService? Tokens => (Application.Current as App)?.TokenService;
 
     private void ReloadTokens()
@@ -96,7 +121,7 @@ public partial class SettingsWindow : Window
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         foreach (var token in Tokens.ListAsync().GetAwaiter().GetResult())
         {
-            var status = token.Revoked ? "已撤销" : token.IsExpired(now) ? "已过期" : "已启用";
+            var status = token.Revoked ? LocaleManager.T("Str142") : token.IsExpired(now) ? LocaleManager.T("Str143") : LocaleManager.T("Str144");
             var scopes = string.Join(",", token.Scopes);
             TokenList.Items.Add(new TokenListItem(token.Id, $"[{status}] {token.Name}    {scopes}"));
         }
@@ -139,13 +164,13 @@ public partial class SettingsWindow : Window
     {
         if (!int.TryParse(ClipboardSecondsBox.Text.Trim(), out var seconds) || seconds < 0 || seconds > 3600)
         {
-            SettingsError.Text = "剪贴板清除秒数必须是 0-3600 的整数";
+            SettingsError.Text = LocaleManager.T("Str145");
             return;
         }
 
         if (!int.TryParse(ApiPortBox.Text.Trim(), out var port) || port is < 1 or > 65535)
         {
-            SettingsError.Text = "API 端口必须是 1-65535";
+            SettingsError.Text = LocaleManager.T("Str146");
             return;
         }
 
@@ -157,6 +182,7 @@ public partial class SettingsWindow : Window
         options.Startup.Autostart = AutostartCheck.IsChecked == true;
         options.Api.Port = port;
         options.Ui.Theme = ThemeKeys[Math.Clamp(ThemeCombo.SelectedIndex, 0, ThemeKeys.Length - 1)];
+        options.Ui.Language = LanguageKeys[Math.Clamp(LanguageCombo.SelectedIndex, 0, LanguageKeys.Length - 1)];
 
         try
         {
@@ -164,7 +190,7 @@ public partial class SettingsWindow : Window
         }
         catch (Exception ex)
         {
-            SettingsError.Text = "保存配置失败: " + ex.Message;
+            SettingsError.Text = LocaleManager.T("Str147") + ex.Message;
             Log.Warning(ex, "保存配置失败");
             return;
         }
@@ -190,8 +216,18 @@ public partial class SettingsWindow : Window
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "选择数据存放位置（其下将创建 PasswordVault 子目录）",
+            Title = LocaleManager.T("Str148"),
         };
+        // 默认打开当前数据目录（输入框里的值优先，其次注册表引导的实际根），免去一层层找
+        var start = DataRootBox.Text.Trim();
+        if (start.Length == 0 || !Directory.Exists(start))
+        {
+            start = DataRootMover.GetConfiguredRoot() ?? string.Empty;
+        }
+        if (start.Length > 0 && Directory.Exists(start))
+        {
+            dialog.InitialDirectory = start;
+        }
         if (dialog.ShowDialog(this) == true)
         {
             DataRootBox.Text = dialog.FolderName;
@@ -216,7 +252,7 @@ public partial class SettingsWindow : Window
             {
                 if (!Path.IsPathRooted(target))
                 {
-                    SettingsError.Text = "数据目录必须是绝对路径（如 D:\\Passwords）";
+                    SettingsError.Text = LocaleManager.T("Str172");
                     return;
                 }
 
@@ -230,8 +266,8 @@ public partial class SettingsWindow : Window
             if (sameRoot)
             {
                 DataRootMover.SetConfiguredRoot(target.Length == 0 ? null : target);
-                MessageBox.Show(this, "数据目录没有变化，已确认当前设置。",
-                    "数据目录", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, LocaleManager.T("Str149"),
+                    LocaleManager.T("Str150"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -240,14 +276,14 @@ public partial class SettingsWindow : Window
             Log.Information("数据目录迁移：复制 {Copied} 个文件（跳过 {Skipped} 个），重启后生效",
                 copied, skipped);
             MessageBox.Show(this,
-                $"已复制 {copied} 个文件到 {effectiveRoot}" +
-                (skipped > 0 ? $"（{skipped} 个正被占用已跳过）" : "") +
-                "。\n新位置已记住，重启程序后生效——建议现在重启。",
-                "数据目录迁移", MessageBoxButton.OK, MessageBoxImage.Information);
+                string.Format(LocaleManager.T("Str151"), copied, effectiveRoot) +
+                (skipped > 0 ? string.Format(LocaleManager.T("Str152"), skipped) : "") +
+                LocaleManager.T("Str173"),
+                LocaleManager.T("Str153"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            SettingsError.Text = "迁移失败: " + ex.Message;
+            SettingsError.Text = LocaleManager.T("Str154") + ex.Message;
             Log.Warning(ex, "数据目录迁移失败");
         }
     }

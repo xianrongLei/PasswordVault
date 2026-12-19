@@ -11,11 +11,11 @@ public partial class ImportPreviewWindow : Window
         InitializeComponent();
         ThemeManager.StyleWindow(this);
 
-        SummaryText.Text = $"格式: {preview.SourceFormat}    总行数: {preview.TotalRows}    " +
-                           $"可导入: {preview.Records.Count}    问题: {preview.Issues.Count}";
+        SummaryText.Text = string.Format(LocaleManager.T("Str102"), preview.SourceFormat, preview.TotalRows) + "    " +
+                           string.Format(LocaleManager.T("Str103"), preview.Records.Count, preview.Issues.Count);
         foreach (var issue in preview.Issues)
         {
-            IssueList.Items.Add(issue.Line > 0 ? $"第 {issue.Line} 行: {issue.Message}" : issue.Message);
+            IssueList.Items.Add(issue.Line > 0 ? string.Format(LocaleManager.T("Str104"), issue.Line, issue.Message) : issue.Message);
         }
 
         if (preview.Records.Count == 0)
@@ -26,7 +26,7 @@ public partial class ImportPreviewWindow : Window
 
     private void OkButtonDisable()
     {
-        SummaryText.Text += "（没有可导入的记录）";
+        SummaryText.Text += LocaleManager.T("Str105");
     }
 
     private void Ok_Click(object sender, RoutedEventArgs e) => DialogResult = true;

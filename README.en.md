@@ -8,7 +8,7 @@ Single-file exe, zero runtime installs, your data lives on your own disk.
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%2010-LTS-512BD4)
-![Tests](https://img.shields.io/badge/tests-167%20passed-4c1?logo=xunit)
+![Tests](https://img.shields.io/badge/tests-170%20passed-4c1?logo=xunit)
 ![Encryption](https://img.shields.io/badge/encryption-Argon2id%20%2B%20AES--256--GCM-green)
 ![Zero cloud](https://img.shields.io/badge/cloud-0-orange)
 
@@ -16,11 +16,13 @@ Single-file exe, zero runtime installs, your data lives on your own disk.
 
 | Main window (list + detail) | Record editor |
 |---|---|
-| <img src="assets/screenshots/main.png" width="430"> | <img src="assets/screenshots/edit.png" width="280"> |
+| <img src="assets/screenshots/main_en.png" width="430"> | <img src="assets/screenshots/edit_en.png" width="280"> |
 
 | Settings (incl. data-dir migration) | Agent token creation | Quick search (Ctrl+Shift+P) |
 |---|---|---|
-| <img src="assets/screenshots/settings.png" width="260"> | <img src="assets/screenshots/token.png" width="230"> | <img src="assets/screenshots/search.png" width="280"> |
+| <img src="assets/screenshots/settings_en.png" width="260"> | <img src="assets/screenshots/token_en.png" width="230"> | <img src="assets/screenshots/search_en.png" width="280"> |
+
+*Chinese screenshots [here](README.md).*
 
 ## 🤖 Native AI Agent Access (the headline feature)
 
@@ -75,7 +77,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 
 ## ✨ Features
 
-- Dark theme (follow-system / light / dark, instant switch), full keyboard shortcuts, tray-resident with silent autostart
+- Dark theme (follow-system / light / dark, instant switch), **bilingual UI (English / 中文, follow-system or forced, instant switch)**, full keyboard shortcuts, tray-resident with silent autostart
 - Categories / tags / favorites / live search / `Ctrl+Shift+P` quick-search overlay
 - Password generator (length / character sets / avoid look-alike characters)
 - Bulk delete (multi-select, single transaction), CSV import (Bitwarden / Chrome formats, with preview), `.pvb` encrypted backups
@@ -98,7 +100,7 @@ Requires Windows 10/11 x64 + [.NET 10 SDK](https://dotnet.microsoft.com/).
 ```bash
 dotnet restore          # all dependency versions pinned (packages.lock.json)
 dotnet build -c Release
-dotnet test  -c Release # 167 tests
+dotnet test  -c Release # 170 tests
 dotnet publish src/PasswordVault.Desktop -c Release -r win-x64 \
     --self-contained true -p:PublishSingleFile=true -o publish
 ```
@@ -113,7 +115,7 @@ src/
   PasswordVault.Api/            # ASP.NET Core Minimal API (embedded in the same process)
   PasswordVault.WinRT/          # Windows 11 clipboard-history purge projection
   PasswordVault.Desktop/        # WPF GUI (one process, three entry points: GUI + API + CLI)
-tests/                          # 4 test projects, 167 cases
+tests/                          # 4 test projects, 170 cases
 docs/                           # User manual, architecture docs
 plan.md / start.md              # Technical spec / development discipline
 ```
@@ -126,7 +128,6 @@ Architectural red line: GUI and API share one Core business layer — **there is
 - [ ] Browser extension autofill
 - [ ] DPAPI passwordless quick-unlock (Windows Hello style)
 - [ ] Multi-device sync (merge protocol over `.pvb` encrypted backups)
-- [ ] Bilingual UI (en/zh)
 
 ## 📄 License
 

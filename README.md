@@ -8,7 +8,7 @@
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)
 ![.NET](https://img.shields.io/badge/.NET%2010-LTS-512BD4)
-![Tests](https://img.shields.io/badge/tests-167%20passed-4c1?logo=xunit)
+![Tests](https://img.shields.io/badge/tests-170%20passed-4c1?logo=xunit)
 ![Encryption](https://img.shields.io/badge/encryption-Argon2id%20%2B%20AES--256--GCM-green)
 ![Zero cloud](https://img.shields.io/badge/cloud-0-orange)
 
@@ -21,6 +21,8 @@
 | 设置（含数据目录迁移） | Agent Token 创建 | 快速搜索（Ctrl+Shift+P） |
 |---|---|---|
 | <img src="assets/screenshots/settings.png" width="260"> | <img src="assets/screenshots/token.png" width="230"> | <img src="assets/screenshots/search.png" width="280"> |
+
+*英文界面截图见 [README.en.md](README.en.md)。*
 
 ## 🤖 AI Agent 原生接入（核心亮点）
 
@@ -75,7 +77,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 
 ## ✨ 功能
 
-- 暗黑主题（跟随系统/浅色/深色即时切换）、全键盘快捷键、托盘常驻 + 开机静默自启
+- 暗黑主题（跟随系统/浅色/深色即时切换）、**双语界面（English / 中文，可跟随系统或强制指定，即时切换）**、全键盘快捷键、托盘常驻 + 开机静默自启
 - 分类 / 标签 / 收藏 / 实时搜索 / `Ctrl+Shift+P` 快速搜索浮窗
 - 密码生成器（长度 / 字符集 / 避开易混淆字符）
 - 批量删除（多选 + 单事务）、CSV 导入（Bitwarden / Chrome 格式预览）、`.pvb` 加密备份
@@ -98,7 +100,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 ```bash
 dotnet restore          # 依赖版本全部锁定（packages.lock.json）
 dotnet build -c Release
-dotnet test  -c Release # 167 个测试
+dotnet test  -c Release # 170 个测试
 dotnet publish src/PasswordVault.Desktop -c Release -r win-x64 \
     --self-contained true -p:PublishSingleFile=true -o publish
 ```
@@ -113,7 +115,7 @@ src/
   PasswordVault.Api/            # ASP.NET Core Minimal API（内嵌于同一进程）
   PasswordVault.WinRT/          # Win11 剪贴板历史清理投影
   PasswordVault.Desktop/        # WPF GUI（单进程三入口：GUI + API + CLI）
-tests/                          # 4 个测试工程，166 用例
+tests/                          # 4 个测试工程，170 用例
 docs/                           # 用户手册、架构文档
 plan.md / start.md              # 技术开发规格书 / 开发纪律
 ```
@@ -126,7 +128,6 @@ plan.md / start.md              # 技术开发规格书 / 开发纪律
 - [ ] 浏览器扩展自动填充
 - [ ] DPAPI 免主密码快速解锁（Windows Hello 风格）
 - [ ] 多设备同步（基于 `.pvb` 加密备份的合并协议）
-- [ ] 中英双语 UI
 
 ## 📄 License
 

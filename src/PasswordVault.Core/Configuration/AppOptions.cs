@@ -54,4 +54,7 @@ public sealed class UiOptions
 {
     /// <summary>主题：system（跟随 Windows）/ light / dark。</summary>
     public string Theme { get; set; } = "system";
+
+    /// <summary>界面语言：system（跟随系统 UI 语言）/ zh / en。</summary>
+    public string Language { get; set; } = "system";
 }

@@ -51,6 +51,10 @@ internal static class TestApp
                 {
                     Source = new Uri("pack://application:,,,/PasswordVault;component/Themes/Controls.xaml"),
                 });
+                Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/PasswordVault;component/Strings/Strings.zh.xaml"),
+                });
                 _dispatcher = Dispatcher.CurrentDispatcher;
                 started.Set();
                 Dispatcher.Run();

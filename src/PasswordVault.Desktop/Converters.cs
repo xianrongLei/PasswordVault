@@ -42,8 +42,8 @@ public sealed class FilterDisplayConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         (value as string) switch
         {
-            MainViewModel.FilterAll => "全部密码",
-            MainViewModel.FilterFavorites => "收藏",
+            MainViewModel.FilterAll => LocaleManager.T("Str101"),
+            MainViewModel.FilterFavorites => LocaleManager.T("Str035"),
             var other => other ?? string.Empty,
         };
 

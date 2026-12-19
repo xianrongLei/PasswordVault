@@ -35,15 +35,15 @@
                         TrayMouseDoubleClick="TrayIcon_DoubleClick">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu>
-                    <MenuItem Header="打开密码管理器" Click="TrayOpen_Click"/>
-                    <MenuItem Header="快速搜索  Ctrl+Shift+P" Click="TraySearch_Click"/>
-                    <MenuItem x:Name="TrayLockItem" Header="锁定密码库  Ctrl+Shift+L" Click="TrayLock_Click"/>
-                    <MenuItem x:Name="TrayUnlockItem" Header="解锁密码库" Click="TrayUnlock_Click"/>
+                    <MenuItem Header="{DynamicResource Str005}" Click="TrayOpen_Click"/>
+                    <MenuItem Header="{DynamicResource Str006}" Click="TraySearch_Click"/>
+                    <MenuItem x:Name="TrayLockItem" Header="{DynamicResource Str007}" Click="TrayLock_Click"/>
+                    <MenuItem x:Name="TrayUnlockItem" Header="{DynamicResource Str008}" Click="TrayUnlock_Click"/>
                     <MenuItem x:Name="TrayApiItem" Header="HTTP API: —" IsEnabled="False"/>
-                    <MenuItem x:Name="TrayApiRetryItem" Header="重试启动 HTTP API" Click="TrayApiRetry_Click"
+                    <MenuItem x:Name="TrayApiRetryItem" Header="{DynamicResource Str009}" Click="TrayApiRetry_Click"
                               Visibility="Collapsed"/>
-                    <MenuItem Header="设置" Click="TraySettings_Click"/>
-                    <MenuItem Header="退出程序" Click="TrayExit_Click"/>
+                    <MenuItem Header="{DynamicResource Str010}" Click="TraySettings_Click"/>
+                    <MenuItem Header="{DynamicResource Str011}" Click="TrayExit_Click"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>
@@ -51,8 +51,8 @@
         <!-- 标题栏 -->
         <Border Grid.Row="0" Background="{DynamicResource Brush.Bar.Background}" Padding="12,8">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="⚙ 设置" Click="Settings_Click"/>
-                <Button DockPanel.Dock="Right" x:Name="LockButton" Content="🔒 锁定" Click="Lock_Click"/>
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Str012}" Click="Settings_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="LockButton" Content="{DynamicResource Str013}" Click="Lock_Click"/>
                 <TextBlock Text="PasswordVault" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <TextBlock x:Name="StateBadge" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}"/>
             </DockPanel>
@@ -62,22 +62,22 @@
             <!-- 状态一：初始化向导（规格书 5.6） -->
             <StackPanel Width="380" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Visibility="{Binding ViewState, Converter={StaticResource StateVis}, ConverterParameter=NotInitialized}">
-                <TextBlock Text="首次使用，请设置主密码" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="{DynamicResource Str014}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,0,12"
-                           Text="主密码至少 8 位，不能是空密码或明显弱密码。主密码无法找回，遗忘后所有密码将无法解密，请务必牢记。"/>
-                <TextBlock Text="主密码" Margin="0,2"/>
+                           Text="{DynamicResource Str015}"/>
+                <TextBlock Text="{DynamicResource Str016}" Margin="0,2"/>
                 <PasswordBox x:Name="SetupPassword" Margin="0,2" PasswordChanged="MasterPassword_Changed"/>
-                <TextBlock Text="确认主密码" Margin="0,6,0,2"/>
+                <TextBlock Text="{DynamicResource Str017}" Margin="0,6,0,2"/>
                 <PasswordBox x:Name="SetupConfirm" Margin="0,2" PasswordChanged="MasterPassword_Changed" KeyDown="Setup_KeyDown"/>
-                <Button Content="创建保险库" Margin="0,14,0,0" Height="32" Style="{StaticResource PrimaryButton}" Click="Initialize_Click"/>
+                <Button Content="{DynamicResource Str018}" Margin="0,14,0,0" Height="32" Style="{StaticResource PrimaryButton}" Click="Initialize_Click"/>
             </StackPanel>
 
             <!-- 状态二：解锁界面 -->
             <StackPanel Width="340" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Visibility="{Binding ViewState, Converter={StaticResource StateVis}, ConverterParameter=Locked}">
-                <TextBlock Text="保险库已锁定" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                <TextBlock Text="{DynamicResource Str019}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
                 <PasswordBox x:Name="UnlockPassword" Margin="0,2" PasswordChanged="MasterPassword_Changed" KeyDown="Unlock_KeyDown"/>
-                <Button Content="解锁" Margin="0,12,0,0" Height="32" Style="{StaticResource PrimaryButton}" Click="Unlock_Click"/>
+                <Button Content="{DynamicResource Str020}" Margin="0,12,0,0" Height="32" Style="{StaticResource PrimaryButton}" Click="Unlock_Click"/>
             </StackPanel>
 
             <!-- 状态三：主界面（规格书 7.1 布局） -->
@@ -115,7 +115,7 @@
                               MouseDoubleClick="Record_DoubleClick">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="名称" Width="100">
+                                <GridViewColumn Header="{DynamicResource Str021}" Width="100">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"
@@ -123,7 +123,7 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="用户名" Width="80">
+                                <GridViewColumn Header="{DynamicResource Str022}" Width="80">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding UserName}" TextTrimming="CharacterEllipsis"
@@ -132,7 +132,7 @@
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
                                 <!-- Width=NaN：末列自动填充剩余宽度，表格不再被切一刀 -->
-                                <GridViewColumn Header="更新时间" Width="NaN">
+                                <GridViewColumn Header="{DynamicResource Str023}" Width="NaN">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding UpdatedAt, Converter={StaticResource UnixTime}}"
@@ -165,19 +165,19 @@
                     </Border.Style>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14,10">
                         <StackPanel DataContext="{Binding Detail}">
-                            <DockPanel Margin="0,3"><TextBlock Text="名称" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold"/></DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="用户名" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding UserName}" TextWrapping="Wrap"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str021}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str022}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding UserName}" TextWrapping="Wrap"/></DockPanel>
                             <DockPanel Margin="0,3">
-                                <TextBlock Text="密码" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="{DynamicResource Str024}" Style="{StaticResource FieldLabel}"/>
                                 <TextBlock Text="••••••••••"
                                            Visibility="{Binding DataContext.IsPasswordRevealed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}, ConverterParameter=invert}"/>
                                 <TextBlock Text="{Binding Password}" TextWrapping="Wrap"
                                            Visibility="{Binding DataContext.IsPasswordRevealed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolVis}}"/>
                             </DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="网址" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Url}" TextWrapping="Wrap"/></DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="分类" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Category}"/></DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="标签" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Tags, Converter={StaticResource TagsDisp}}" TextWrapping="Wrap"/></DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="备注" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Notes}" TextWrapping="Wrap"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str025}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Url}" TextWrapping="Wrap"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str026}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Category}"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str027}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Tags, Converter={StaticResource TagsDisp}}" TextWrapping="Wrap"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str028}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding Notes}" TextWrapping="Wrap"/></DockPanel>
                             <ItemsControl ItemsSource="{Binding CustomFields}" Margin="0,3">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -188,17 +188,17 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <DockPanel Margin="0,3"><TextBlock Text="创建" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding CreatedAt, Converter={StaticResource UnixTime}}"/></DockPanel>
-                            <DockPanel Margin="0,3"><TextBlock Text="更新" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding UpdatedAt, Converter={StaticResource UnixTime}}"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str029}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding CreatedAt, Converter={StaticResource UnixTime}}"/></DockPanel>
+                            <DockPanel Margin="0,3"><TextBlock Text="{DynamicResource Str030}" Style="{StaticResource FieldLabel}"/><TextBlock Text="{Binding UpdatedAt, Converter={StaticResource UnixTime}}"/></DockPanel>
 
                             <WrapPanel Margin="0,14,0,0">
-                                <Button x:Name="RevealButton" Content="显示密码" Click="Reveal_Click" Margin="0,0,8,8"/>
-                                <Button Content="复制用户名" Click="CopyUser_Click" Margin="0,0,8,8"/>
-                                <Button Content="复制密码" Click="CopyPassword_Click" Margin="0,0,8,8"/>
-                                <Button Content="打开网址" Click="OpenUrl_Click" Margin="0,0,8,8"/>
-                                <Button Content="收藏" Click="Favorite_Click" Margin="0,0,8,8"/>
-                                <Button Content="编辑" Click="Edit_Click" Margin="0,0,8,8"/>
-                                <Button Content="删除" Foreground="{DynamicResource Brush.Danger}" Click="Delete_Click" Margin="0,0,8,8"/>
+                                <Button x:Name="RevealButton" Content="{DynamicResource Str031}" Click="Reveal_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str032}" Click="CopyUser_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str033}" Click="CopyPassword_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str034}" Click="OpenUrl_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str035}" Click="Favorite_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str036}" Click="Edit_Click" Margin="0,0,8,8"/>
+                                <Button Content="{DynamicResource Str037}" Foreground="{DynamicResource Brush.Danger}" Click="Delete_Click" Margin="0,0,8,8"/>
                             </WrapPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -210,10 +210,10 @@
         <Border Grid.Row="2" Background="{DynamicResource Brush.Bar.Background}" Padding="10,6">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="＋ 新增密码" Style="{StaticResource PrimaryButton}" Click="New_Click"/>
-                    <Button Content="导入" Click="Import_Click"/>
-                    <Button Content="备份" Click="Backup_Click"/>
-                    <Button Content="恢复" Click="Restore_Click"/>
+                    <Button Content="{DynamicResource Str038}" Style="{StaticResource PrimaryButton}" Click="New_Click"/>
+                    <Button Content="{DynamicResource Str039}" Click="Import_Click"/>
+                    <Button Content="{DynamicResource Str040}" Click="Backup_Click"/>
+                    <Button Content="{DynamicResource Str041}" Click="Restore_Click"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>

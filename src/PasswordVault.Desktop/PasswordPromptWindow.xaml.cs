@@ -28,13 +28,13 @@ public partial class PasswordPromptWindow : Window
         var pwd = Password1.Password;
         if (pwd.Length == 0)
         {
-            PromptError.Text = "口令不能为空";
+            PromptError.Text = LocaleManager.T("Str131");
             return;
         }
 
         if (_requireConfirm && pwd != Password2.Password)
         {
-            PromptError.Text = "两次输入不一致";
+            PromptError.Text = LocaleManager.T("Str132");
             return;
         }
 
