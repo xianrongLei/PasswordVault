@@ -115,9 +115,8 @@ src/
   PasswordVault.Api/            # ASP.NET Core Minimal API（内嵌于同一进程）
   PasswordVault.WinRT/          # Win11 剪贴板历史清理投影
   PasswordVault.Desktop/        # WPF GUI（单进程三入口：GUI + API + CLI）
-tests/                          # 4 个测试工程，170 用例
+tests/                          # 4 个测试工程，173 用例
 docs/                           # 用户手册、架构文档
-plan.md / start.md              # 技术开发规格书 / 开发纪律
 ```
 
 架构红线：GUI 与 API 共用同一套 Core 业务，**不存在两套实现**；GUI 不直接碰 SQL，API 不绕过仓储。

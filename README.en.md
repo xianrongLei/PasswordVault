@@ -115,9 +115,8 @@ src/
   PasswordVault.Api/            # ASP.NET Core Minimal API (embedded in the same process)
   PasswordVault.WinRT/          # Windows 11 clipboard-history purge projection
   PasswordVault.Desktop/        # WPF GUI (one process, three entry points: GUI + API + CLI)
-tests/                          # 4 test projects, 170 cases
+tests/                          # 4 test projects, 173 cases
 docs/                           # User manual, architecture docs
-plan.md / start.md              # Technical spec / development discipline
 ```
 
 Architectural red line: GUI and API share one Core business layer — **there is no second implementation**; the GUI never touches SQL directly, the API never bypasses repositories.
