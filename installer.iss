@@ -31,7 +31,8 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 Name: "autostart"; Description: "Windows 登录后自动启动（静默进托盘）"; GroupDescription: "附加任务:"
 
 [Files]
-Source: "publish\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; 单文件 exe 旁边必须带原生 DLL（wpfgfx_cor3/PresentationNative/e_sqlite3 等），只装 exe 会 DllNotFoundException 闪退
+Source: "publish\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
