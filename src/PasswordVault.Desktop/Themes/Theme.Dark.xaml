@@ -1,0 +1,22 @@
+<!-- 深色主题调色板（Win11 深色风格）。切换主题时由 ThemeManager 整字典替换，控件样式全部引用这里的键。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Brush.Window.Background" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="Brush.Bar.Background" Color="#272727"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="Brush.Surface.Hover" Color="#383838"/>
+    <SolidColorBrush x:Key="Brush.Surface.Selected" Color="#2A415E"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#3B3B3B"/>
+    <SolidColorBrush x:Key="Brush.Text.Primary" Color="#E6E6E6"/>
+    <SolidColorBrush x:Key="Brush.Text.Secondary" Color="#9A9A9A"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="#4C8BD8"/>
+    <SolidColorBrush x:Key="Brush.Accent.Hover" Color="#5F9DE6"/>
+    <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="#3A6FB4"/>
+    <SolidColorBrush x:Key="Brush.Accent.Foreground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.Accent.Subtle" Color="#2A415E"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="#E07B6A"/>
+    <SolidColorBrush x:Key="Brush.Input.Background" Color="#333333"/>
+    <SolidColorBrush x:Key="Brush.Scrollbar.Thumb" Color="#6E6E6E"/>
+    <SolidColorBrush x:Key="Brush.Scrollbar.Thumb.Hover" Color="#8A8A8A"/>
+    <SolidColorBrush x:Key="Brush.Popup.Background" Color="#2D2D2D"/>
+</ResourceDictionary>
