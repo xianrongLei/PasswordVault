@@ -27,6 +27,7 @@ public class WindowXamlParseTests
         _ = new PasswordPromptWindow("备份口令", true, true);
         _ = new ImportPreviewWindow(new ImportPreview { SourceFormat = "CSV" });
         _ = new TokenCreateWindow();
+        _ = new MasterPasswordChangeWindow();
         _ = new MainWindow(vm, new PasswordVault.Api.ApiHost(
             new ApiOptions { Enabled = false },
             null!, null!, null!, () => { }, (_, _, _, _) => { }));

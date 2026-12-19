@@ -400,6 +400,37 @@ public partial class MainWindow : Window
     private void TraySettings_Click(object sender, RoutedEventArgs e) =>
         new SettingsWindow(_vm) { Owner = this }.ShowDialog();
 
+    // ---- 修改主密码（规格书 5.5：重封装 DEK，不重加密记录） ----
+
+    private void ChangePassword_Click(object sender, RoutedEventArgs e) => OpenChangePasswordDialog();
+
+    private void TrayChangePassword_Click(object sender, RoutedEventArgs e) => OpenChangePasswordDialog();
+
+    private async void OpenChangePasswordDialog()
+    {
+        var dialog = new MasterPasswordChangeWindow { Owner = this };
+        if (dialog.ShowDialog() != true)
+        {
+            return;
+        }
+
+        var oldPwd = dialog.OldPasswordInput;
+        var newPwd = dialog.NewPasswordInput;
+        var succeeded = false;
+        await RunBusinessAsync(async () =>
+        {
+            await _vm.ChangeMasterPasswordAsync(oldPwd, newPwd);
+            succeeded = true;
+        });
+        if (succeeded)
+        {
+            MessageBox.Show(this, LocaleManager.T("Str178"), LocaleManager.T("Str174"),
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        UpdateStateUi();
+    }
+
     private void TrayExit_Click(object sender, RoutedEventArgs e) => ExitApplication();
 
     /// <summary>真正的退出路径（托盘菜单、Windows 注销/关机）：绕过“关闭=隐藏到托盘”。</summary>

@@ -22,6 +22,34 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task 修改主密码成功后保持解锁态并轮换口令()
+    {
+        var (vm, vault, _, _) = Create();
+        vault.CorrectMasterPassword = "Pv@Old-Password-1";
+
+        await vm.ChangeMasterPasswordAsync("Pv@Old-Password-1", "Pv@New-Password-1");
+
+        Assert.Single(vault.PasswordChanges);
+        Assert.Equal(("Pv@Old-Password-1", "Pv@New-Password-1"), vault.PasswordChanges[0]);
+        Assert.Equal("Pv@New-Password-1", vault.CorrectMasterPassword);
+        Assert.Equal(AppViewState.Unlocked, vm.ViewState);
+        Assert.Null(vm.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task 修改主密码旧密码错误时报错且不轮换()
+    {
+        var (vm, vault, _, _) = Create();
+        vault.CorrectMasterPassword = "Pv@Old-Password-1";
+
+        await vm.ChangeMasterPasswordAsync("wrong", "Pv@New-Password-1");
+
+        Assert.Empty(vault.PasswordChanges);
+        Assert.Equal("Pv@Old-Password-1", vault.CorrectMasterPassword);
+        Assert.False(string.IsNullOrEmpty(vm.ErrorMessage));
+    }
+
+    [Fact]
     public async Task 筛选列表事件重入刷新不会重复条目()
     {
         // 回归：FilterItems.Clear 同步触发 SelectionChanged，处理器再调 RefreshAsync；

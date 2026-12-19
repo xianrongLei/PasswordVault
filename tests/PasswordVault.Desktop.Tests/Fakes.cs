@@ -37,8 +37,20 @@ internal sealed class FakeVault : IVaultManager
             ? new VaultKey(new byte[32], 1)
             : throw new VaultLockedException();
 
-    public Task ChangeMasterPasswordAsync(string oldPassword, string newPassword, CancellationToken ct = default) =>
-        Task.CompletedTask;
+    public List<(string Old, string New)> PasswordChanges { get; } = new();
+
+    public Task ChangeMasterPasswordAsync(string oldPassword, string newPassword, CancellationToken ct = default)
+    {
+        if (oldPassword != CorrectMasterPassword)
+        {
+            throw new IncorrectMasterPasswordException();
+        }
+
+        CorrectMasterPassword = newPassword;
+        PasswordChanges.Add((oldPassword, newPassword));
+        State = VaultState.Unlocked; // 真实实现：重封装 DEK 后处于解锁态（规格书 5.5）
+        return Task.CompletedTask;
+    }
 
     public Task RefreshStateAsync(CancellationToken ct = default) => Task.CompletedTask;
 

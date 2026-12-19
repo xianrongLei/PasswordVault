@@ -79,7 +79,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" "$BASE/secrets/<id>/reveal"
 
 - Dark theme (follow-system / light / dark, instant switch), **bilingual UI (English / 中文, follow-system or forced, instant switch)**, full keyboard shortcuts, tray-resident with silent autostart
 - Categories / tags / favorites / live search / `Ctrl+Shift+P` quick-search overlay
-- Password generator (length / character sets / avoid look-alike characters)
+- Password generator (length / character sets / avoid look-alike characters), **master password change** (verifies the old one and rotates the key wrap instantly — records are never re-encrypted)
 - Bulk delete (multi-select, single transaction), CSV import (Bitwarden / Chrome formats, with preview), `.pvb` encrypted backups
 - **Configurable data directory**: migrate to any drive (NAS / cloud-synced folder) right from Settings — not hard-coded to AppData
 - Idle auto-lock (including a "never lock" option) + lock-on-Windows-lock integration

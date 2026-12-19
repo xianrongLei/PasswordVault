@@ -175,4 +175,9 @@
   <sys:String x:Key="Str172">数据目录必须是绝对路径（如 D:\Passwords）</sys:String>
   <sys:String x:Key="Str173">。
 新位置已记住，重启程序后生效——建议现在重启。</sys:String>
+  <sys:String x:Key="Str174">修改主密码</sys:String>
+  <sys:String x:Key="Str175">旧主密码</sys:String>
+  <sys:String x:Key="Str176">新主密码</sys:String>
+  <sys:String x:Key="Str177">确认新主密码</sys:String>
+  <sys:String x:Key="Str178">主密码已修改成功。记录无需重新加密，仅密钥封装已轮换。</sys:String>
 </ResourceDictionary>

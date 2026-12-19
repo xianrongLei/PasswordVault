@@ -159,6 +159,24 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>修改主密码（规格书 5.5）：Core 重封装 DEK 后保险库处于解锁态，同步刷新界面。</summary>
+    public async Task ChangeMasterPasswordAsync(string oldPassword, string newPassword)
+    {
+        ErrorMessage = null;
+        try
+        {
+            await _vault.ChangeMasterPasswordAsync(oldPassword, newPassword);
+            MasterPasswordInput = string.Empty;
+            ConfirmPasswordInput = string.Empty;
+            OnUnlocked();
+            await RefreshAsync();
+        }
+        catch (IncorrectMasterPasswordException)
+        {
+            ErrorMessage = LocaleManager.T("Str160");
+        }
+    }
+
     public void Lock()
     {
         _vault.Lock();

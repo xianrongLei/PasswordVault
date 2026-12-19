@@ -39,6 +39,7 @@
                     <MenuItem Header="{DynamicResource Str006}" Click="TraySearch_Click"/>
                     <MenuItem x:Name="TrayLockItem" Header="{DynamicResource Str007}" Click="TrayLock_Click"/>
                     <MenuItem x:Name="TrayUnlockItem" Header="{DynamicResource Str008}" Click="TrayUnlock_Click"/>
+                    <MenuItem Header="{DynamicResource Str174}" Click="TrayChangePassword_Click"/>
                     <MenuItem x:Name="TrayApiItem" Header="HTTP API: —" IsEnabled="False"/>
                     <MenuItem x:Name="TrayApiRetryItem" Header="{DynamicResource Str009}" Click="TrayApiRetry_Click"
                               Visibility="Collapsed"/>
@@ -214,6 +215,7 @@
                     <Button Content="{DynamicResource Str039}" Click="Import_Click"/>
                     <Button Content="{DynamicResource Str040}" Click="Backup_Click"/>
                     <Button Content="{DynamicResource Str041}" Click="Restore_Click"/>
+                    <Button Content="{DynamicResource Str174}" Click="ChangePassword_Click"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"/>

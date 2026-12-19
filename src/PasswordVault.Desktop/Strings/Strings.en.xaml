@@ -175,4 +175,9 @@
   <sys:String x:Key="Str172">Data directory must be an absolute path (e.g. D:\Passwords)</sys:String>
   <sys:String x:Key="Str173">.
 The new location has been remembered and takes effect after restart — restarting now is recommended.</sys:String>
+  <sys:String x:Key="Str174">Change master password</sys:String>
+  <sys:String x:Key="Str175">Current master password</sys:String>
+  <sys:String x:Key="Str176">New master password</sys:String>
+  <sys:String x:Key="Str177">Confirm new master password</sys:String>
+  <sys:String x:Key="Str178">Master password changed. Records were not re-encrypted; only the key wrap was rotated.</sys:String>
 </ResourceDictionary>
