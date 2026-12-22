@@ -64,8 +64,9 @@ public static class ConfigLoader
             options.Api.Port = 18765;
         }
 
-        if (options.Vault.AutoLockMinutes < 0)
+        if (options.Vault.AutoLockMinutes is < 0 or > 1440)
         {
+            // 0=永不锁定；上限 1440 分钟（24 小时），自定义输入越界回默认
             options.Vault.AutoLockMinutes = 15;
         }
 

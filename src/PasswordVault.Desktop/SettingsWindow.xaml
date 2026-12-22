@@ -14,10 +14,15 @@
             <TextBlock Text="{DynamicResource Str062}" FontWeight="SemiBold" Margin="0,0,0,4"/>
             <StackPanel Orientation="Horizontal" Margin="0,2">
                 <TextBlock Text="{DynamicResource Str063}" VerticalAlignment="Center"/>
-                <ComboBox x:Name="AutoLockCombo" Width="110" Margin="8,0"/>
+                <ComboBox x:Name="AutoLockCombo" Width="110" Margin="8,0" SelectionChanged="AutoLockCombo_Changed"/>
                 <TextBlock Text="{DynamicResource Str064}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBox x:Name="CustomLockMinutesBox" Width="60" Margin="8,0,0,0"
+                         Visibility="Collapsed" ToolTip="{DynamicResource Str180}"/>
             </StackPanel>
             <CheckBox x:Name="LockOnSessionLockCheck" Content="{DynamicResource Str065}" Margin="0,8,0,0"/>
+            <CheckBox x:Name="GlobalHotkeyCheck" Content="{DynamicResource Str181}" Margin="0,8,0,0"/>
+            <TextBlock Text="{DynamicResource Str182}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                       FontSize="11" TextWrapping="Wrap" Margin="22,2,16,0"/>
             <TextBlock Text="{DynamicResource Str066}" FontWeight="SemiBold" Margin="0,16,0,4"/>
             <StackPanel Orientation="Horizontal" Margin="0,2">
                 <TextBlock Text="{DynamicResource Str067}" VerticalAlignment="Center"/>

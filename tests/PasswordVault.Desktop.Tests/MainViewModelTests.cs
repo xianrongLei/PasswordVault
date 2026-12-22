@@ -216,6 +216,29 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public async Task 前台使用中暂停倒计时_离开软件后从离开时刻重新计时()
+    {
+        var (vm, vault, passwords, _) = Create(autoLockMinutes: 1);
+        passwords.Store.Add(TestRecords.Make("a", "GitHub", "工作"));
+        await vault.InitializeAsync("mmpwd");
+        vm.MasterPasswordInput = "mmpwd";
+        await vm.UnlockAsync();
+
+        // 前台=正在使用：无论距上次操作多久都不锁，且持续刷新活动时间
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.False(vm.CheckIdleLock(inForeground: true));
+        }
+
+        Assert.True(vm.IsUnlocked);
+
+        // 离开软件后：倒计时从最后一次前台时刻重新开始
+        Assert.False(vm.CheckIdleLock(() => DateTime.UtcNow.AddSeconds(30), inForeground: false));
+        Assert.True(vm.CheckIdleLock(() => DateTime.UtcNow.AddMinutes(2), inForeground: false));
+        Assert.False(vm.IsUnlocked);
+    }
+
+    [Fact]
     public async Task 新增记录_写入后选中并加载详情()
     {
         var (vm, _) = await UnlockedVmAsync();

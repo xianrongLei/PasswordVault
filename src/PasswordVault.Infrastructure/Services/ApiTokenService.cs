@@ -15,6 +15,10 @@ public sealed class ApiTokenService(SqliteConnectionFactory factory) : IApiToken
 {
     private const long LastUsedRefreshSeconds = 60;
 
+    /// <summary>api_tokens 表记录上限：撤销/过期 Token 在每次创建时自动清理，
+    /// 防止长期使用的 Agent 无限堆积废弃记录。</summary>
+    public const int MaxTokenRecords = 100;
+
     public async Task<(ApiTokenInfo Info, string PlainToken)> CreateAsync(
         string name,
         IReadOnlyList<string> scopes,
@@ -41,11 +45,36 @@ public sealed class ApiTokenService(SqliteConnectionFactory factory) : IApiToken
         var id = Guid.NewGuid().ToString("N");
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+        await using var connection = await factory.OpenAsync(cancellationToken);
+
+        // 清理逻辑（创建前执行）：①过期 Token 一律删除；②仍达上限则按创建时间删最旧的
+        // 已撤销 Token 腾位；③全部活跃仍满 100 条则拒绝创建（不静默淘汰活跃 Token）。
+        const string pruneExpired =
+            "DELETE FROM api_tokens WHERE expires_at IS NOT NULL AND expires_at < $now;";
+        const string countSql = "SELECT COUNT(*) FROM api_tokens;";
+        const string pruneOldestRevoked =
+            "DELETE FROM api_tokens WHERE id IN (SELECT id FROM api_tokens " +
+            "WHERE revoked = 1 ORDER BY created_at ASC LIMIT $n);";
+        await connection.ExecuteAsync(new CommandDefinition(pruneExpired, new { now }, cancellationToken: cancellationToken));
+        var count = await connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(countSql, cancellationToken: cancellationToken));
+        if (count >= MaxTokenRecords)
+        {
+            await connection.ExecuteAsync(new CommandDefinition(
+                pruneOldestRevoked, new { n = count - MaxTokenRecords + 1 }, cancellationToken: cancellationToken));
+            count = await connection.ExecuteScalarAsync<int>(
+                new CommandDefinition(countSql, cancellationToken: cancellationToken));
+            if (count >= MaxTokenRecords)
+            {
+                throw new InvalidOperationException(
+                    $"Token 记录已达 {MaxTokenRecords} 条上限且全部有效，请先撤销旧 Token 再创建");
+            }
+        }
+
         const string sql =
             "INSERT INTO api_tokens (id, name, token_hash, scopes, created_at, expires_at, revoked) " +
             "VALUES ($id, $name, $hash, $scopes, $createdAt, $expiresAt, 0);";
 
-        await using var connection = await factory.OpenAsync(cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition(
             sql,
             new

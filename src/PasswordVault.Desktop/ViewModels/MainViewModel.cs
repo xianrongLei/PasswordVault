@@ -452,10 +452,18 @@ public partial class MainViewModel : ObservableObject
         return minutes > 0 && (utcNow() - LastActivityUtc).TotalMinutes >= minutes;
     }
 
-    /// <summary>计时器回调：超时则锁定。返回是否触发了锁定。</summary>
-    public bool CheckIdleLock(Func<DateTime>? utcNow = null)
+    /// <summary>计时器回调：超时则锁定。返回是否触发了锁定。
+    /// inForeground=true 表示任一 PasswordVault 窗口正在前台（用户正在使用）：
+    /// 刷新活动时间并暂停倒计时——锁定倒计时从「离开软件」那一刻重新开始。</summary>
+    public bool CheckIdleLock(Func<DateTime>? utcNow = null, bool inForeground = false)
     {
         utcNow ??= () => DateTime.UtcNow;
+        if (inForeground)
+        {
+            LastActivityUtc = utcNow();
+            return false;
+        }
+
         if (IsUnlocked && IsIdleTimeoutElapsed(utcNow))
         {
             Lock();

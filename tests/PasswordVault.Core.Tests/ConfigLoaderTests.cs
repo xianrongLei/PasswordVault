@@ -46,6 +46,18 @@ public class ConfigLoaderTests : IDisposable
     }
 
     [Fact]
+    public void 自定义自动锁定分钟数在范围内保留_越界回退默认()
+    {
+        var paths = new AppPaths(_dir);
+        paths.EnsureDirectories();
+        File.WriteAllText(paths.ConfigFile, """{ "Vault": { "AutoLockMinutes": 7 } }""");
+        Assert.Equal(7, ConfigLoader.Load(paths).Vault.AutoLockMinutes);
+
+        File.WriteAllText(paths.ConfigFile, """{ "Vault": { "AutoLockMinutes": 99999 } }""");
+        Assert.Equal(15, ConfigLoader.Load(paths).Vault.AutoLockMinutes);
+    }
+
+    [Fact]
     public void 中文路径与UTF8配置正常加载()
     {
         var dir = Path.Combine(_dir, "密码库数据");

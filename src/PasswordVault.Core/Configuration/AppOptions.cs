@@ -11,6 +11,7 @@ public sealed class AppOptions
     public ClipboardOptions Clipboard { get; set; } = new();
     public StartupOptions Startup { get; set; } = new();
     public UiOptions Ui { get; set; } = new();
+    public HotkeyOptions Hotkeys { get; set; } = new();
 }
 
 /// <summary>本地 HTTP API 配置（规格书 8.1）。第一版只允许监听回环地址。</summary>
@@ -57,4 +58,15 @@ public sealed class UiOptions
 
     /// <summary>界面语言：system（跟随系统 UI 语言）/ zh / en。</summary>
     public string Language { get; set; } = "system";
+}
+
+/// <summary>
+/// 全局快捷键配置。RegisterHotKey 是系统级独占：注册后其它软件（如 VS Code 的
+/// Ctrl+Shift+P 命令面板）就收不到这组按键，因此默认关闭，由用户在设置页显式开启。
+/// 关闭时在 PasswordVault 窗口内仍可用（窗口内快捷键不受此开关影响）。
+/// </summary>
+public sealed class HotkeyOptions
+{
+    /// <summary>是否注册系统级全局快捷键（Ctrl+Shift+P 搜索 / L 锁定 / N 新增）。</summary>
+    public bool GlobalEnabled { get; set; }
 }

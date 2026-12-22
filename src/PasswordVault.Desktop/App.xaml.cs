@@ -1,5 +1,7 @@
 using System.IO;
+using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using PasswordVault.Api;
@@ -149,6 +151,14 @@ public partial class App : Application
             _vault, passwordService, ImportService, BackupService, _clipboard, _options);
         _mainViewModel.InitializeFromVaultAsync().GetAwaiter().GetResult();
 
+        // 5.3 活动侦测（规格书 12.2）：任一窗口的按键/鼠标操作都算活动。
+        // 类处理器挂在 Window 类上，事件沿隧道路由经过窗口即触发——弹窗
+        // （记录编辑/设置/快速搜索）里的操作同样重置空闲计时，修复“只有主窗口算活动”的盲区。
+        EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewKeyDownEvent,
+            new KeyEventHandler((_, _) => _mainViewModel.NotifyActivity()));
+        EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewMouseDownEvent,
+            new MouseButtonEventHandler((_, _) => _mainViewModel.NotifyActivity()));
+
         Log.Information("数据库迁移完成（本次应用版本: {Versions}），保险库状态: {State}",
             appliedVersions.Count == 0 ? "无" : string.Join(",", appliedVersions), _vault.State);
 
@@ -211,14 +221,17 @@ public partial class App : Application
         }
         else
         {
-            Log.Information("静默启动：仅托盘图标常驻（双击图标或 Ctrl+Shift+P 可打开界面）");
+            Log.Information("静默启动：仅托盘图标常驻（双击图标可打开界面）");
         }
 
-        // 9. 空闲自动锁定（规格书 12.2）：每 30 秒检查一次
+        // 9. 空闲自动锁定（规格书 12.2）：每 30 秒检查一次。
+        //    任一 PasswordVault 窗口在前台 = 正在使用 → 暂停倒计时；
+        //    倒计时从「离开软件」（切到别的程序/最小化）那一刻重新开始。
         _idleTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _idleTimer.Tick += (_, _) =>
         {
-            if (_mainViewModel.CheckIdleLock())
+            var inForeground = Windows.OfType<Window>().Any(w => w.IsVisible && w.IsActive);
+            if (_mainViewModel.CheckIdleLock(inForeground: inForeground))
             {
                 Log.Information("空闲超时，保险库已自动锁定");
             }

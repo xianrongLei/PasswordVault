@@ -77,15 +77,16 @@ public static class ThemeManager
         return -1;
     }
 
-    /// <summary>
-    /// 同步单个窗口的配色与字体。WPF 的隐式 Window 样式只作用于 Window 基类实例
-    /// （查找键是元素的精确类型，MainWindow 匹配不到），因此在 SourceInitialized
-    /// （句柄已创建、尚未首次渲染，无白闪）集中设置。
-    /// </summary>
+    /// <summary>同步单个窗口的配色与标题栏（主题切换时对已打开窗口调用）。</summary>
     public static void ApplyWindowChrome(Window window)
     {
         StyleWindow(window);
+        ApplyDwmCaption(window);
+    }
 
+    /// <summary>DWM 深色标题栏。必须在窗口句柄存在后、尽量早于首次渲染调用。</summary>
+    private static void ApplyDwmCaption(Window window)
+    {
         var handle = new WindowInteropHelper(window).Handle;
         if (handle == IntPtr.Zero)
         {
@@ -100,7 +101,12 @@ public static class ThemeManager
         }
     }
 
-    /// <summary>窗口构造后立即调用：设置主题色资源引用与统一字体（须在首次渲染前）。</summary>
+    /// <summary>
+    /// 窗口构造后立即调用：设置主题色资源引用与统一字体（须在首次渲染前）。
+    /// 同时挂 SourceInitialized 补 DWM 深色标题栏——Loaded 类处理器晚于首次渲染，
+    /// 深色模式下标题栏会先渲染成白色且激活期间不重绘（实锤 bug：弹窗顶栏发白，
+    /// 点击窗口外部切焦点才恢复）；SourceInitialized 在首次渲染前生效，无白窗期。
+    /// </summary>
     public static void StyleWindow(Window window)
     {
         window.SetResourceReference(Window.BackgroundProperty, "Brush.Window.Background");
@@ -108,6 +114,13 @@ public static class ThemeManager
         window.FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI, Segoe UI");
         window.FontSize = 13;
         window.UseLayoutRounding = true;
+
+        // SourceInitialized/Initialized 不是路由事件，只能逐个窗口挂（RegisterClassHandler 挂不上）；
+        // 已初始化的窗口（主题切换路径）直接刷 DWM，不重复挂。
+        if (!window.IsInitialized)
+        {
+            window.SourceInitialized += (_, _) => ApplyDwmCaption(window);
+        }
     }
 
     private static bool IsSystemDark()

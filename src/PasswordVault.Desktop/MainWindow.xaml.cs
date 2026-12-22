@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     private readonly ApiHost _apiHost;
     private bool _isExiting;
     private bool _trayTipShown;
+    private bool _hotkeysRegistered;
     private QuickSearchWindow? _quickSearch;
 
     public MainWindow(MainViewModel vm, ApiHost apiHost)
@@ -66,9 +67,9 @@ public partial class MainWindow : Window
             }
         };
 
-        // 用户活动刷新空闲计时（规格书 12.2）
-        PreviewKeyDown += (_, _) => _vm.NotifyActivity();
-        PreviewMouseDown += (_, _) => _vm.NotifyActivity();
+        // 用户活动刷新空闲计时（规格书 12.2）：App 启动时已挂全窗口类处理器，
+        // 这里只补窗口内快捷键（全局快捷键关闭时 Ctrl+Shift+P/L/N 在窗口内仍可用）。
+        PreviewKeyDown += OnLocalShortcutKey;
 
         UpdateStateUi();
 
@@ -497,21 +498,71 @@ public partial class MainWindow : Window
         base.OnClosed(e);
     }
 
-    // ---- 全局快捷键（规格书 7.3；注册失败不得影响启动，规格书 12.1） ----
+    // ---- 快捷键（规格书 7.3；全局注册可被设置关闭，避免抢占其它软件的按键） ----
+
+    /// <summary>窗口内快捷键：全局快捷键关闭时依然可用；开启时系统层先截获（WM_HOTKEY），不会双触发。</summary>
+    private void OnLocalShortcutKey(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.P:
+                ShowQuickSearch();
+                e.Handled = true;
+                break;
+            case Key.L:
+                _vm.Lock();
+                e.Handled = true;
+                break;
+            case Key.N:
+                if (_vm.IsUnlocked)
+                {
+                    _ = NewRecordAsync();
+                }
+                else
+                {
+                    ShowMainWindow();
+                }
+
+                e.Handled = true;
+                break;
+        }
+    }
 
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
         HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(HotkeyHook);
-        RegisterHotkeys();
+        ApplyGlobalHotkeys(_vm.Options.Hotkeys.GlobalEnabled);
     }
 
-    private void RegisterHotkeys()
+    /// <summary>按设置注册/注销系统级全局快捷键（设置页保存后即时生效，无需重启）。</summary>
+    public void ApplyGlobalHotkeys(bool enabled)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
-        TryRegisterHotkey(hwnd, HotkeySearch, VkP);
-        TryRegisterHotkey(hwnd, HotkeyLock, VkL);
-        TryRegisterHotkey(hwnd, HotkeyNew, VkN);
+        if (hwnd == IntPtr.Zero || enabled == _hotkeysRegistered)
+        {
+            return; // 句柄未建：OnSourceInitialized 会按配置补注册
+        }
+
+        if (enabled)
+        {
+            TryRegisterHotkey(hwnd, HotkeySearch, VkP);
+            TryRegisterHotkey(hwnd, HotkeyLock, VkL);
+            TryRegisterHotkey(hwnd, HotkeyNew, VkN);
+        }
+        else
+        {
+            UnregisterHotKey(hwnd, HotkeySearch);
+            UnregisterHotKey(hwnd, HotkeyLock);
+            UnregisterHotKey(hwnd, HotkeyNew);
+        }
+
+        _hotkeysRegistered = enabled;
     }
 
     private static void TryRegisterHotkey(IntPtr hwnd, int id, uint vk)
@@ -531,6 +582,11 @@ public partial class MainWindow : Window
 
     private void UnregisterHotkeys()
     {
+        if (!_hotkeysRegistered)
+        {
+            return;
+        }
+
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd != IntPtr.Zero)
         {

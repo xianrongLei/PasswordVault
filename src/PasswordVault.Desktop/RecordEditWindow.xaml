@@ -20,7 +20,7 @@
                 <TextBlock Text="{DynamicResource Str022}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding UserName}" Margin="0,2"/>
                 <TextBlock Text="{DynamicResource Str049}" Margin="0,6,0,2"/>
-                <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
+                <local:RevealablePasswordBox Password="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
                 <Expander Header="{DynamicResource Str050}" Margin="0,6,0,2" IsExpanded="False">
                     <StackPanel Margin="8,4">
                         <StackPanel Orientation="Horizontal" Margin="0,2">

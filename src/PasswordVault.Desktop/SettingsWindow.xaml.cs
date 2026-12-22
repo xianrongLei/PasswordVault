@@ -19,6 +19,8 @@ public partial class SettingsWindow : Window
     [
         (LocaleManager.T("Str133"), 5), (LocaleManager.T("Str134"), 10), (LocaleManager.T("Str135"), 15),
         (LocaleManager.T("Str136"), 30), (LocaleManager.T("Str137"), 60), (LocaleManager.T("Str138"), 0),
+        // 末位=自定义：分钟数从旁边的输入框读取（-1 是哨兵值，不是合法分钟）
+        (LocaleManager.T("Str179"), -1),
     ];
 
     private readonly MainViewModel _vm;
@@ -41,10 +43,12 @@ public partial class SettingsWindow : Window
         }
 
         var options = vm.Options;
-        AutoLockCombo.SelectedIndex = Math.Max(
-            0,
-            Array.FindIndex(AutoLockPresets, p => p.Minutes == options.Vault.AutoLockMinutes));
+        var presetIndex = Array.FindIndex(AutoLockPresets, p => p.Minutes == options.Vault.AutoLockMinutes);
+        AutoLockCombo.SelectedIndex = presetIndex >= 0 ? presetIndex : AutoLockPresets.Length - 1;
+        CustomLockMinutesBox.Text = options.Vault.AutoLockMinutes.ToString();
+        UpdateCustomLockBoxVisibility();
         LockOnSessionLockCheck.IsChecked = options.Vault.LockOnSessionLock;
+        GlobalHotkeyCheck.IsChecked = options.Hotkeys.GlobalEnabled;
         ClipboardSecondsBox.Text = options.Clipboard.ClearAfterSeconds.ToString();
         AutostartCheck.IsChecked = options.Startup.Autostart;
         ApiPortBox.Text = options.Api.Port.ToString();
@@ -84,6 +88,25 @@ public partial class SettingsWindow : Window
         _loading = false;
 
         ReloadTokens();
+    }
+
+    private void AutoLockCombo_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading)
+        {
+            return;
+        }
+
+        UpdateCustomLockBoxVisibility();
+    }
+
+    /// <summary>选中「自定义」时显示分钟输入框，其余档位隐藏。</summary>
+    private void UpdateCustomLockBoxVisibility()
+    {
+        var index = Math.Clamp(AutoLockCombo.SelectedIndex, 0, AutoLockPresets.Length - 1);
+        CustomLockMinutesBox.Visibility = AutoLockPresets[index].Minutes < 0
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void Theme_Changed(object sender, SelectionChangedEventArgs e)
@@ -176,8 +199,20 @@ public partial class SettingsWindow : Window
 
         var options = _vm.Options;
         var presetIndex = Math.Clamp(AutoLockCombo.SelectedIndex, 0, AutoLockPresets.Length - 1);
-        options.Vault.AutoLockMinutes = AutoLockPresets[presetIndex].Minutes;
+        var lockMinutes = AutoLockPresets[presetIndex].Minutes;
+        if (lockMinutes < 0)
+        {
+            // 自定义档位：分钟数来自输入框（1-1440）
+            if (!int.TryParse(CustomLockMinutesBox.Text.Trim(), out lockMinutes) || lockMinutes is < 1 or > 1440)
+            {
+                SettingsError.Text = LocaleManager.T("Str180");
+                return;
+            }
+        }
+
+        options.Vault.AutoLockMinutes = lockMinutes;
         options.Vault.LockOnSessionLock = LockOnSessionLockCheck.IsChecked == true;
+        options.Hotkeys.GlobalEnabled = GlobalHotkeyCheck.IsChecked == true;
         options.Clipboard.ClearAfterSeconds = seconds;
         options.Startup.Autostart = AutostartCheck.IsChecked == true;
         options.Api.Port = port;
@@ -209,6 +244,13 @@ public partial class SettingsWindow : Window
         }
 
         _vm.ApplyOptions(options);
+
+        // 全局快捷键开关即时生效（不必重启）
+        if (Application.Current?.MainWindow is MainWindow mainWindow)
+        {
+            mainWindow.ApplyGlobalHotkeys(options.Hotkeys.GlobalEnabled);
+        }
+
         DialogResult = true;
     }
 
