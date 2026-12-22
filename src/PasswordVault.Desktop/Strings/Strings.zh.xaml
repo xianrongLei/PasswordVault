@@ -183,7 +183,7 @@
   <sys:String x:Key="Str179">自定义</sys:String>
   <sys:String x:Key="Str180">自定义锁定时间须为 1-1440 之间的整数分钟</sys:String>
   <sys:String x:Key="Str181">启用全局快捷键（Ctrl+Shift+P 搜索 / Ctrl+Shift+L 锁定 / Ctrl+Shift+N 新增）</sys:String>
-  <sys:String x:Key="Str182">全局快捷键会系统级占用这组按键，其它软件（如 VS Code 的 Ctrl+Shift+P）将收不到它们；冲突时请关闭。关闭后在 PasswordVault 窗口内仍可使用。</sys:String>
+  <sys:String x:Key="Str182">开启后自动注册全局快捷键；若这组按键已被其它软件占用（如 VS Code 的 Ctrl+Shift+P），则自动仅在 PasswordVault 窗口内生效，占用者退出后回到本窗口会自动接管。</sys:String>
   <sys:String x:Key="Str183">显示/隐藏密码</sys:String>
   <sys:String x:Key="Str184">清空</sys:String>
 </ResourceDictionary>

@@ -1,4 +1,5 @@
 using System.Text;
+using PasswordVault.Core.Configuration;
 using PasswordVault.Infrastructure.Configuration;
 using PasswordVault.Infrastructure.Storage;
 
@@ -55,6 +56,18 @@ public class ConfigLoaderTests : IDisposable
 
         File.WriteAllText(paths.ConfigFile, """{ "Vault": { "AutoLockMinutes": 99999 } }""");
         Assert.Equal(15, ConfigLoader.Load(paths).Vault.AutoLockMinutes);
+    }
+
+    [Fact]
+    public void 全局快捷键默认开启_可被配置显式关闭()
+    {
+        // 默认必须开启：按键未被其它软件占用时全局快捷键应直接可用（用户实测反馈）
+        Assert.True(new AppOptions().Hotkeys.GlobalEnabled);
+
+        var paths = new AppPaths(_dir);
+        paths.EnsureDirectories();
+        File.WriteAllText(paths.ConfigFile, """{ "Hotkeys": { "GlobalEnabled": false } }""");
+        Assert.False(ConfigLoader.Load(paths).Hotkeys.GlobalEnabled);
     }
 
     [Fact]

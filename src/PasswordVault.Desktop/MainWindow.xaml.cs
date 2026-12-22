@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -540,7 +541,18 @@ public partial class MainWindow : Window
         ApplyGlobalHotkeys(_vm.Options.Hotkeys.GlobalEnabled);
     }
 
-    /// <summary>按设置注册/注销系统级全局快捷键（设置页保存后即时生效，无需重启）。</summary>
+    /// <summary>之前被占用的快捷键可能已释放（占用者退出）：窗口重新获得焦点时自动接管。</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (_hotkeysRegistered && _hotkeyFailedIds.Count > 0)
+        {
+            RegisterGlobalHotkeys(new WindowInteropHelper(this).Handle, quiet: true);
+        }
+    }
+
+    /// <summary>按设置注册/注销系统级全局快捷键（设置页保存后即时生效，无需重启）。
+    /// 注册失败=按键已被其它软件占用，不是错误：该键自动退回为仅窗口内可用（OnLocalShortcutKey）。</summary>
     public void ApplyGlobalHotkeys(bool enabled)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
@@ -551,32 +563,48 @@ public partial class MainWindow : Window
 
         if (enabled)
         {
-            TryRegisterHotkey(hwnd, HotkeySearch, VkP);
-            TryRegisterHotkey(hwnd, HotkeyLock, VkL);
-            TryRegisterHotkey(hwnd, HotkeyNew, VkN);
+            RegisterGlobalHotkeys(hwnd);
         }
         else
         {
             UnregisterHotKey(hwnd, HotkeySearch);
             UnregisterHotKey(hwnd, HotkeyLock);
             UnregisterHotKey(hwnd, HotkeyNew);
+            _hotkeyFailedIds.Clear();
         }
 
         _hotkeysRegistered = enabled;
     }
 
-    private static void TryRegisterHotkey(IntPtr hwnd, int id, uint vk)
+    /// <summary>注册失败（被占用）的快捷键 Id，窗口激活时静默重试接管。</summary>
+    private readonly HashSet<int> _hotkeyFailedIds = [];
+
+    private void RegisterGlobalHotkeys(IntPtr hwnd, bool quiet = false)
+    {
+        TryRegisterHotkey(hwnd, HotkeySearch, VkP, quiet);
+        TryRegisterHotkey(hwnd, HotkeyLock, VkL, quiet);
+        TryRegisterHotkey(hwnd, HotkeyNew, VkN, quiet);
+    }
+
+    private void TryRegisterHotkey(IntPtr hwnd, int id, uint vk, bool quiet)
     {
         try
         {
-            if (!RegisterHotKey(hwnd, id, ModControl | ModShift, vk))
+            if (RegisterHotKey(hwnd, id, ModControl | ModShift, vk))
             {
-                Log.Warning("全局快捷键注册失败 #{Id}（可能与其他程序冲突）", id);
+                _hotkeyFailedIds.Remove(id);
+            }
+            else if (!quiet && _hotkeyFailedIds.Add(id))
+            {
+                Log.Warning("全局快捷键注册失败 #{Id}（按键被其它软件占用，已退回仅窗口内生效）", id);
             }
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "全局快捷键注册异常 #{Id}", id);
+            if (!quiet && _hotkeyFailedIds.Add(id))
+            {
+                Log.Warning(ex, "全局快捷键注册异常 #{Id}", id);
+            }
         }
     }
 
