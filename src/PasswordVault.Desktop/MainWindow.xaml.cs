@@ -109,6 +109,11 @@ public partial class MainWindow : Window
         TrayUnlockItem.Visibility = _vm.IsUnlocked ? Visibility.Collapsed : Visibility.Visible;
         LockButton.Visibility = _vm.IsUnlocked ? Visibility.Visible : Visibility.Collapsed;
 
+        // 设置只在解锁后可用；锁定态直接隐藏而非置灰——禁用态看不出原因（用户实测）
+        var unlocked = _vm.ViewState == AppViewState.Unlocked;
+        SettingsButton.Visibility = unlocked ? Visibility.Visible : Visibility.Collapsed;
+        TraySettingsItem.Visibility = unlocked ? Visibility.Visible : Visibility.Collapsed;
+
         switch (_vm.ViewState)
         {
             case AppViewState.NotInitialized:

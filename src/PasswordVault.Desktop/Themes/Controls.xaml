@@ -224,14 +224,14 @@
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <Border x:Name="Tb" Background="Transparent" CornerRadius="9">
-                                            <!-- 与 ✕ 清空钮同尺寸(18×18)，眼睛字形 12×9 略小于 ✕ 的视觉占比 -->
-                                            <Grid Width="12" Height="9" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Path x:Name="Eye" Data="M 0.75,4.5 C 2.55,1.95 9.45,1.95 11.25,4.5 C 9.45,7.05 2.55,7.05 0.75,4.5 Z"
+                                            <!-- 眼睛字形 12×12（用户定规），按钮仍 18×18 与 ✕ 同尺寸 -->
+                                            <Grid Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path x:Name="Eye" Data="M 0.8,6 C 2.6,2.6 9.4,2.6 11.2,6 C 9.4,9.4 2.6,9.4 0.8,6 Z"
                                                       Stroke="{DynamicResource Brush.Text.Secondary}" StrokeThickness="1.2"
                                                       Fill="Transparent"/>
-                                                <Ellipse x:Name="Pupil" Width="2.6" Height="2.6"
+                                                <Ellipse x:Name="Pupil" Width="3.2" Height="3.2"
                                                          Fill="{DynamicResource Brush.Text.Secondary}"/>
-                                                <Path x:Name="Slash" Data="M 0.4,8.3 L 11.6,0.7"
+                                                <Path x:Name="Slash" Data="M 0.4,11 L 11.6,1"
                                                       Stroke="{DynamicResource Brush.Accent}" StrokeThickness="1.5"
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       Visibility="Collapsed"/>
@@ -252,15 +252,19 @@
                                     Style="{StaticResource ClearBoxButton}"
                                     VerticalAlignment="Center"/>
                             <Grid>
-                                <!-- 掩码态：内层 PasswordBox 去掉自身样式（边框/内边距由外层统一画） -->
+                                <!-- 掩码态：内层 PasswordBox 去掉自身样式（边框/内边距由外层统一画）。
+                                     Style=x:Null 会连隐式样式的 CaretBrush 一起丢掉，必须显式补，
+                                     否则深色主题下光标回到默认黑色（用户实测） -->
                                 <PasswordBox x:Name="PART_MaskedBox" Style="{x:Null}"
                                              Background="Transparent" BorderThickness="0" Padding="0"
                                              Foreground="{TemplateBinding Foreground}"
+                                             CaretBrush="{TemplateBinding Foreground}"
                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
                                 <!-- 明文态：同理 Style=x:Null 防止隐式 TextBox 样式（边框/清空钮）套进来 -->
                                 <TextBox x:Name="PART_RevealBox" Style="{x:Null}" Visibility="Collapsed"
                                          Background="Transparent" BorderThickness="0" Padding="0"
                                          Foreground="{TemplateBinding Foreground}"
+                                         CaretBrush="{TemplateBinding Foreground}"
                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
                             </Grid>
                         </DockPanel>

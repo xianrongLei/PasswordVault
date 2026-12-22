@@ -48,8 +48,8 @@
   <sys:String x:Key="Str045">OK</sys:String>
   <sys:String x:Key="Str046">Quick search</sys:String>
   <sys:String x:Key="Str047">↑↓ select · Enter open · Esc hide</sys:String>
-  <sys:String x:Key="Str048">Name *</sys:String>
-  <sys:String x:Key="Str049">Password *</sys:String>
+  <sys:String x:Key="Str048">Name</sys:String>
+  <sys:String x:Key="Str049">Password</sys:String>
   <sys:String x:Key="Str050">Password generator</sys:String>
   <sys:String x:Key="Str051">Length</sys:String>
   <sys:String x:Key="Str052">Uppercase</sys:String>
@@ -83,7 +83,7 @@
   <sys:String x:Key="Str080">Revoke selected</sys:String>
   <sys:String x:Key="Str081">Token plaintext is shown once at creation; the database stores hashes only.</sys:String>
   <sys:String x:Key="Str082">Create agent token</sys:String>
-  <sys:String x:Key="Str083">Agent name *</sys:String>
+  <sys:String x:Key="Str083">Agent name</sys:String>
   <sys:String x:Key="Str084">Scopes (agents exclude write/delete/admin by default)</sys:String>
   <sys:String x:Key="Str085">vault:status (status)</sys:String>
   <sys:String x:Key="Str086">vault:search (search)</sys:String>

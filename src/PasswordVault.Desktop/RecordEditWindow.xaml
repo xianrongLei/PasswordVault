@@ -15,17 +15,23 @@
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,16,0">
             <StackPanel>
-                <TextBlock Text="{DynamicResource Str048}" Margin="0,2"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2">
+                    <TextBlock Text="{DynamicResource Str048}"/>
+                    <TextBlock Text="*" Foreground="{DynamicResource Brush.Danger}" Margin="3,0,0,0"/>
+                </StackPanel>
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
                 <TextBlock Text="{DynamicResource Str022}" Margin="0,6,0,2"/>
                 <TextBox Text="{Binding UserName}" Margin="0,2"/>
-                <TextBlock Text="{DynamicResource Str049}" Margin="0,6,0,2"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,2">
+                    <TextBlock Text="{DynamicResource Str049}"/>
+                    <TextBlock Text="*" Foreground="{DynamicResource Brush.Danger}" Margin="3,0,0,0"/>
+                </StackPanel>
                 <local:RevealablePasswordBox Password="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Margin="0,2"/>
                 <Expander Header="{DynamicResource Str050}" Margin="0,6,0,2" IsExpanded="False">
                     <StackPanel Margin="8,4">
                         <StackPanel Orientation="Horizontal" Margin="0,2">
                             <TextBlock Text="{DynamicResource Str051}" VerticalAlignment="Center"/>
-                            <TextBox Width="52" Margin="8,0,0,0" Text="{Binding GenerateLength}"/>
+                            <TextBox Width="88" Margin="8,0,0,0" Text="{Binding GenerateLength}"/>
                             <CheckBox Content="{DynamicResource Str052}" Margin="12,0,0,0" IsChecked="{Binding GenerateUpper}" VerticalContentAlignment="Center"/>
                             <CheckBox Content="{DynamicResource Str053}" Margin="8,0,0,0" IsChecked="{Binding GenerateLower}" VerticalContentAlignment="Center"/>
                             <CheckBox Content="{DynamicResource Str054}" Margin="8,0,0,0" IsChecked="{Binding GenerateDigits}" VerticalContentAlignment="Center"/>
@@ -67,13 +73,18 @@
                 </ItemsControl>
                 <Button Content="{DynamicResource Str060}" HorizontalAlignment="Left" Margin="0,4,0,0"
                         Command="{Binding AddCustomFieldCommand}"/>
-                <TextBlock Text="{Binding ValidationError}" Foreground="{DynamicResource Brush.Danger}" Margin="0,8,0,0" TextWrapping="Wrap"
-                           Visibility="{Binding ValidationError, Converter={StaticResource StrVis}}"/>
             </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,16,0">
-            <Button Content="{DynamicResource Str061}" Width="80" Height="30" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
-            <Button Content="{DynamicResource Str004}" Width="80" Height="30" IsCancel="True"/>
-        </StackPanel>
+        <!-- 校验错误固定在按钮行左侧（滚动区外）：放表单底部时用户看不到报错、
+             以为点击无效（用户实测） -->
+        <Grid Grid.Row="1" Margin="0,12,16,0">
+            <TextBlock Text="{Binding ValidationError}" Foreground="{DynamicResource Brush.Danger}"
+                       Visibility="{Binding ValidationError, Converter={StaticResource StrVis}}"
+                       TextWrapping="Wrap" MaxWidth="430" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Str061}" Width="80" Height="30" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+                <Button Content="{DynamicResource Str004}" Width="80" Height="30" IsCancel="True"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

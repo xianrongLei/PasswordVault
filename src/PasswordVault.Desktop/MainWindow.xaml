@@ -43,7 +43,7 @@
                     <MenuItem x:Name="TrayApiItem" Header="HTTP API: —" IsEnabled="False"/>
                     <MenuItem x:Name="TrayApiRetryItem" Header="{DynamicResource Str009}" Click="TrayApiRetry_Click"
                               Visibility="Collapsed"/>
-                    <MenuItem Header="{DynamicResource Str010}" Click="TraySettings_Click"/>
+                    <MenuItem x:Name="TraySettingsItem" Header="{DynamicResource Str010}" Click="TraySettings_Click"/>
                     <MenuItem Header="{DynamicResource Str011}" Click="TrayExit_Click"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
@@ -52,7 +52,7 @@
         <!-- 标题栏 -->
         <Border Grid.Row="0" Background="{DynamicResource Brush.Bar.Background}" Padding="12,8">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{DynamicResource Str012}" Click="Settings_Click"/>
+                <Button DockPanel.Dock="Right" x:Name="SettingsButton" Content="{DynamicResource Str012}" Click="Settings_Click"/>
                 <Button DockPanel.Dock="Right" x:Name="LockButton" Content="{DynamicResource Str013}" Click="Lock_Click"/>
                 <TextBlock Text="PasswordVault" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <TextBlock x:Name="StateBadge" Margin="14,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}"/>

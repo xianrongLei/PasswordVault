@@ -11,7 +11,10 @@
 
         <!-- 创建表单 -->
         <StackPanel x:Name="FormPanel">
-            <TextBlock Text="{DynamicResource Str083}" Margin="0,2"/>
+            <StackPanel Orientation="Horizontal" Margin="0,2">
+                <TextBlock Text="{DynamicResource Str083}"/>
+                <TextBlock Text="*" Foreground="{DynamicResource Brush.Danger}" Margin="3,0,0,0"/>
+            </StackPanel>
             <TextBox x:Name="NameBox" Margin="0,2" Text="Hermes Agent"/>
             <TextBlock Text="{DynamicResource Str084}" Margin="0,10,0,2"/>
             <CheckBox x:Name="ScopeStatus" Content="{DynamicResource Str085}" IsChecked="True" Margin="0,1"/>
