@@ -67,8 +67,8 @@ public sealed class UiOptions
 /// </summary>
 public sealed class HotkeyOptions
 {
-    /// <summary>是否注册系统级全局快捷键（Ctrl+Shift+P 搜索 / L 锁定 / N 新增）。
-    /// 默认开启：按键空闲时全局生效；已被其它软件占用时注册失败，该键自动退回为
-    /// 仅 PasswordVault 窗口内生效，占用者退出后窗口重新激活时自动接管。</summary>
+    /// <summary>是否启用全局快捷键（Ctrl+Shift+P 搜索 / L 锁定 / N 新增，低级键盘钩子实现）。
+    /// 默认开启：焦点在已知使用这些组合键的软件（VS Code/编辑器/浏览器/终端）上时
+    /// 自动放行给该软件，其余场景由 PasswordVault 响应。</summary>
     public bool GlobalEnabled { get; set; } = true;
 }

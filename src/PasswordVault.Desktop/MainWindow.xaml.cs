@@ -23,16 +23,9 @@ namespace PasswordVault.Desktop;
 /// </summary>
 public partial class MainWindow : Window
 {
-    // 全局快捷键（规格书 7.3）：Ctrl+Shift+P 搜索 / Ctrl+Shift+L 锁定 / Ctrl+Shift+N 新增
-    private const int HotkeySearch = 1;
-    private const int HotkeyLock = 2;
-    private const int HotkeyNew = 3;
-    private const uint ModControl = 0x0002;
-    private const uint ModShift = 0x0004;
-    private const uint VkP = 0x50;
-    private const uint VkL = 0x4C;
-    private const uint VkN = 0x4E;
-    private const int WmHotkey = 0x0312;
+    // 全局快捷键（规格书 7.3）：低级键盘钩子实现——RegisterHotKey 是系统级独占，
+    // 焦点在 VS Code 等软件时也会吞键；钩子方案可按前台窗口让键（见 GlobalHotkeyService）
+    private readonly GlobalHotkeyService _globalHotkeys = new();
 
     private readonly MainViewModel _vm;
     private readonly ApiHost _apiHost;
@@ -71,6 +64,31 @@ public partial class MainWindow : Window
         // 用户活动刷新空闲计时（规格书 12.2）：App 启动时已挂全窗口类处理器，
         // 这里只补窗口内快捷键（全局快捷键关闭时 Ctrl+Shift+P/L/N 在窗口内仍可用）。
         PreviewKeyDown += OnLocalShortcutKey;
+
+        // 全局快捷键命中（已调度回 UI 线程）：动作与原 RegisterHotKey 时代一致
+        _globalHotkeys.HotkeyPressed += id =>
+        {
+            switch (id)
+            {
+                case GlobalHotkeyService.HotkeySearch:
+                    ShowQuickSearch();
+                    break;
+                case GlobalHotkeyService.HotkeyLock:
+                    _vm.Lock();
+                    break;
+                case GlobalHotkeyService.HotkeyNew:
+                    if (_vm.IsUnlocked)
+                    {
+                        _ = NewRecordAsync();
+                    }
+                    else
+                    {
+                        ShowMainWindow();
+                    }
+
+                    break;
+            }
+        };
 
         UpdateStateUi();
 
@@ -500,7 +518,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
-        UnregisterHotkeys();
+        _globalHotkeys.Dispose();
         base.OnClosed(e);
     }
 
@@ -542,130 +560,28 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(HotkeyHook);
         ApplyGlobalHotkeys(_vm.Options.Hotkeys.GlobalEnabled);
     }
 
-    /// <summary>之前被占用的快捷键可能已释放（占用者退出）：窗口重新获得焦点时自动接管。</summary>
-    protected override void OnActivated(EventArgs e)
-    {
-        base.OnActivated(e);
-        if (_hotkeysRegistered && _hotkeyFailedIds.Count > 0)
-        {
-            RegisterGlobalHotkeys(new WindowInteropHelper(this).Handle, quiet: true);
-        }
-    }
-
-    /// <summary>按设置注册/注销系统级全局快捷键（设置页保存后即时生效，无需重启）。
-    /// 注册失败=按键已被其它软件占用，不是错误：该键自动退回为仅窗口内可用（OnLocalShortcutKey）。</summary>
+    /// <summary>按设置启停全局快捷键钩子（设置页保存后即时生效，无需重启）。
+    /// 焦点在已知使用这些组合键的软件（VS Code/编辑器/浏览器等）上时，钩子放行让
+    /// 前台软件优先响应自己的快捷键；其余场景 PasswordVault 吞键触发。</summary>
     public void ApplyGlobalHotkeys(bool enabled)
     {
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero || enabled == _hotkeysRegistered)
-        {
-            return; // 句柄未建：OnSourceInitialized 会按配置补注册
-        }
-
-        if (enabled)
-        {
-            RegisterGlobalHotkeys(hwnd);
-        }
-        else
-        {
-            UnregisterHotKey(hwnd, HotkeySearch);
-            UnregisterHotKey(hwnd, HotkeyLock);
-            UnregisterHotKey(hwnd, HotkeyNew);
-            _hotkeyFailedIds.Clear();
-        }
-
-        _hotkeysRegistered = enabled;
-    }
-
-    /// <summary>注册失败（被占用）的快捷键 Id，窗口激活时静默重试接管。</summary>
-    private readonly HashSet<int> _hotkeyFailedIds = [];
-
-    private void RegisterGlobalHotkeys(IntPtr hwnd, bool quiet = false)
-    {
-        TryRegisterHotkey(hwnd, HotkeySearch, VkP, quiet);
-        TryRegisterHotkey(hwnd, HotkeyLock, VkL, quiet);
-        TryRegisterHotkey(hwnd, HotkeyNew, VkN, quiet);
-    }
-
-    private void TryRegisterHotkey(IntPtr hwnd, int id, uint vk, bool quiet)
-    {
-        try
-        {
-            if (RegisterHotKey(hwnd, id, ModControl | ModShift, vk))
-            {
-                _hotkeyFailedIds.Remove(id);
-            }
-            else if (!quiet && _hotkeyFailedIds.Add(id))
-            {
-                Log.Warning("全局快捷键注册失败 #{Id}（按键被其它软件占用，已退回仅窗口内生效）", id);
-            }
-        }
-        catch (Exception ex)
-        {
-            if (!quiet && _hotkeyFailedIds.Add(id))
-            {
-                Log.Warning(ex, "全局快捷键注册异常 #{Id}", id);
-            }
-        }
-    }
-
-    private void UnregisterHotkeys()
-    {
-        if (!_hotkeysRegistered)
+        if (enabled == _hotkeysRegistered)
         {
             return;
         }
 
-        var hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd != IntPtr.Zero)
+        if (enabled)
         {
-            UnregisterHotKey(hwnd, HotkeySearch);
-            UnregisterHotKey(hwnd, HotkeyLock);
-            UnregisterHotKey(hwnd, HotkeyNew);
+            _globalHotkeys.Start(Dispatcher);
         }
+        else
+        {
+            _globalHotkeys.Stop();
+        }
+
+        _hotkeysRegistered = enabled;
     }
-
-    private IntPtr HotkeyHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
-    {
-        if (msg != WmHotkey)
-        {
-            return IntPtr.Zero;
-        }
-
-        switch (wParam.ToInt32())
-        {
-            case HotkeySearch:
-                ShowQuickSearch();
-                handled = true;
-                break;
-            case HotkeyLock:
-                _vm.Lock();
-                handled = true;
-                break;
-            case HotkeyNew:
-                if (_vm.IsUnlocked)
-                {
-                    _ = NewRecordAsync();
-                }
-                else
-                {
-                    ShowMainWindow();
-                }
-
-                handled = true;
-                break;
-        }
-
-        return IntPtr.Zero;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-    [DllImport("user32.dll")]
-    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 }

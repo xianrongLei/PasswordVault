@@ -183,7 +183,7 @@ The new location has been remembered and takes effect after restart — restarti
   <sys:String x:Key="Str179">Custom</sys:String>
   <sys:String x:Key="Str180">Custom lock time must be a whole number of minutes between 1 and 1440</sys:String>
   <sys:String x:Key="Str181">Enable global hotkeys (Ctrl+Shift+P search / Ctrl+Shift+L lock / Ctrl+Shift+N new)</sys:String>
-  <sys:String x:Key="Str182">Registers global shortcuts when on. If another app already owns these keys (e.g. VS Code's Ctrl+Shift+P), they automatically work inside PasswordVault windows only, and PasswordVault takes them back when this window regains focus after the other app releases them.</sys:String>
+  <sys:String x:Key="Str182">When on, the shortcuts work system-wide; when focus is on an app known to use them (editors like VS Code, browsers, terminals), PasswordVault yields so that app handles its own shortcut first.</sys:String>
   <sys:String x:Key="Str183">Show/hide password</sys:String>
   <sys:String x:Key="Str184">Clear</sys:String>
 </ResourceDictionary>
